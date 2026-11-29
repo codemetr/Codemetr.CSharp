@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Report counts and percentages of duplicated code lines per file and across the selected C# source.
+
 ## 0.3.1 - 2026-11-29
 
 - Update the packaged README to install the duplication-capable tool and describe the bundled library.

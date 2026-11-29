@@ -219,3 +219,25 @@ The default threshold follows
 [Codacy's C# configuration](https://docs.codacy.com/repositories-configure/codacy-configuration-file/#pmd-cpd-duplication).
 Codemetr uses Roslyn and the matching and aggregation rules above. Use the same
 engine, inputs and metrics definition when comparing numbers across tools.
+
+### Duplicated code lines (unreleased)
+
+`duplication.lineDuplication` and `duplication.files[].lineDuplication` both
+report `eligibleLines`, `duplicatedLines` and `percentage`. An eligible line
+is a physical source line occupied by at least one token used in the clone
+comparison. A duplicated line is an eligible line occupied by a token belonging
+to a reported clone occurrence.
+
+Each line counts once per file, including when multiple groups use it. A
+standalone comment, blank line, using directive or attribute between matching
+tokens contributes only if a comparison token occupies that line. Braces are
+comparison tokens. A multiline token occupies every line it spans, including a
+blank line inside a raw string literal. Physical lines in inactive branches
+follow the existing duplication tokenization rules.
+
+Each selected, successfully parsed file supplies both counts. An unselected
+counterpart can support a clone group without contributing its lines. The
+selection percentage is 100 times total duplicated lines divided by total
+eligible lines. It is zero for eligible lines without matches and null when
+there are no eligible lines. Formatting can change this line-based percentage
+even when it preserves the token sequences and clone groups.
