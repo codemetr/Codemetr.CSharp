@@ -11,19 +11,10 @@ internal static class StrongComponents
         var reverse = edges.Keys.ToDictionary(key => key, _ => new List<string>(), StringComparer.Ordinal);
         foreach (var pair in edges) foreach (var next in pair.Value) reverse[next].Add(pair.Key);
         visited.Clear();
-        var cycles = new List<DependencyCycle>();
-        foreach (var start in order.AsEnumerable().Reverse())
-        {
-            if (visited.Contains(start)) continue;
-            var group = new List<string>();
-            var pending = new Stack<string>(); pending.Push(start);
-            while (pending.TryPop(out var current))
-                if (visited.Add(current)) { group.Add(current); foreach (var next in reverse[current]) pending.Push(next); }
-            var sorted = group.Order(StringComparer.Ordinal).ToArray();
-            if (sorted.Length > 1 || edges[sorted[0]].Contains(sorted[0], StringComparer.Ordinal))
-                cycles.Add(new(sorted, Witness(sorted, edges)));
-        }
-        return cycles.OrderBy(cycle => cycle.Nodes[0], StringComparer.Ordinal).ToArray();
+        return GraphTraversal.ReachableGroups(order.AsEnumerable().Reverse(), reverse, visited)
+            .Where(group => group.Length > 1 || edges[group[0]].Contains(group[0], StringComparer.Ordinal))
+            .Select(group => new DependencyCycle(group, Witness(group, edges)))
+            .OrderBy(cycle => cycle.Nodes[0], StringComparer.Ordinal).ToArray();
     }
 
     static void Finish(string start, IReadOnlyDictionary<string, string[]> edges, HashSet<string> visited, List<string> order)

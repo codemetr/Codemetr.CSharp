@@ -9,10 +9,14 @@ internal static class BaselineScopeFactory
     {
         var unparsed = all.ParseErrors.Select(e => e.File).ToHashSet(StringComparer.Ordinal);
         var directories = selection.Paths.Select(path => Path.GetFullPath(path, root)).Where(Directory.Exists).Select(path => CodemetrService.Relative(root, path));
-        return new AnalysisScope(selection.Documents.Select(d => d.Path).Concat((config.AggregatePartialTypes ? all.WholeTypes.SelectMany(type => type.Declarations).Where(site => site.Measured).Select(site => site.File) : [])).Concat(selection.MissingListed),
+        var logicalPaths = config.AggregatePartialTypes
+            ? all.WholeTypes.SelectMany(type => type.Declarations).Where(site => site.Measured).Select(site => site.File)
+            : [];
+        var scopedPaths = selection.Documents.Select(document => document.Path).Concat(logicalPaths).ToArray();
+        return new AnalysisScope(scopedPaths.Concat(selection.MissingListed),
             request.Type is null ? null : all.Types.Select(t => t.FullName), directories, unparsed)
         {
-            Measured = selection.Documents.Select(d => d.Path).Concat((config.AggregatePartialTypes ? all.WholeTypes.SelectMany(type => type.Declarations).Where(site => site.Measured).Select(site => site.File) : [])).Where(path => !unparsed.Contains(path)).ToHashSet(StringComparer.Ordinal),
+            Measured = scopedPaths.Where(path => !unparsed.Contains(path)).ToHashSet(StringComparer.Ordinal),
             Uncertain = all.FilesWithInactiveCode.ToHashSet(StringComparer.Ordinal),
             Declarations = new DeclarationIndex(root, config.Exclude),
             RestrictedFileTypes = CounterpartTypes(selection, all, config),

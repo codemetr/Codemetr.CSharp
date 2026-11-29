@@ -39,7 +39,8 @@ internal static class CohesionAnalysis
         var references = methods.ToDictionary(method => (ISymbol)method, method => References(compilation, method), SymbolEqualityComparer.Default);
         var edges = methods.ToDictionary(method => method.ToDisplayString(), method => methods.Where(other => !SymbolEqualityComparer.Default.Equals(method, other)
             && Connected(method, other, fields, references)).Select(other => other.ToDisplayString()).Order(StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
-        var groups = ConnectedGroups(edges);
+        var groups = GraphTraversal.ReachableGroups(edges.Keys.Order(StringComparer.Ordinal), edges,
+            new HashSet<string>(StringComparer.Ordinal)).ToArray();
         return new(type.FullName, true, "explicit own fields and direct this-calls; accessors, inherited state and static members excluded", methods.Length, fields.Length, groups);
     }
 
@@ -85,20 +86,4 @@ internal static class CohesionAnalysis
     static bool Connected(IMethodSymbol left, IMethodSymbol right, IFieldSymbol[] fields,
         Dictionary<ISymbol, HashSet<ISymbol>> references) => references[left].Contains(right) || references[right].Contains(left)
         || fields.Any(field => references[left].Contains(field) && references[right].Contains(field));
-
-    static IReadOnlyList<IReadOnlyList<string>> ConnectedGroups(Dictionary<string, string[]> edges)
-    {
-        var remaining = edges.Keys.ToHashSet(StringComparer.Ordinal);
-        var groups = new List<IReadOnlyList<string>>();
-        foreach (var start in edges.Keys.Order(StringComparer.Ordinal))
-        {
-            if (!remaining.Contains(start)) continue;
-            var group = new List<string>();
-            var pending = new Stack<string>(); pending.Push(start);
-            while (pending.TryPop(out var current))
-                if (remaining.Remove(current)) { group.Add(current); foreach (var next in edges[current]) pending.Push(next); }
-            groups.Add(group.Order(StringComparer.Ordinal).ToArray());
-        }
-        return groups;
-    }
 }
