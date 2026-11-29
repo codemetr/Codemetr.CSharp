@@ -107,6 +107,8 @@ public sealed class DuplicationLineTests
         var text = await Run("A.cs\n", [.. args, "--format", "text"]);
         Assert.Contains("Duplicated code lines: 2/4 (50.00%)", text);
         Assert.Contains("A.cs: 1 occurrence(s), 2/4 duplicated code lines (50.00%)", text);
+        var emptyText = await Run("", [.. args, "--format", "text"]);
+        Assert.Contains("Duplicated code lines: 0/0 (unavailable)", emptyText);
 
         using var optOut = JsonDocument.Parse(await Run("", ["analyze", "--root", directory.Path]));
         Assert.False(optOut.RootElement.TryGetProperty("duplication", out _));
