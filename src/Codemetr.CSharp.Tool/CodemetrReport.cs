@@ -22,4 +22,5 @@ internal sealed record CodemetrReport(
     MutationReport? Mutation = null)
 {
     public IReadOnlyList<MemberHotspot> MemberHotspots { get; init; } = [];
+    public DuplicationResult? Duplication { get; init; }
 }

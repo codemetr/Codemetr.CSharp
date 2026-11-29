@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add opt-in C# duplication reports with per-file counts, source locations and matching against unchanged files.
+
 ## 0.2.0 - 2026-10-30
 
 - Retain separately measured local functions inside top-level blocks; skip bodyless extern locals.

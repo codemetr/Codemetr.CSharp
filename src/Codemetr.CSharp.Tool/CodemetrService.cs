@@ -45,7 +45,20 @@ internal static class CodemetrService
             warnings.Add($"{comparison.Unverified.Count} recorded violation(s) could not be verified in this run (inactive #if code, or a deleted " +
                 "file in a file-list run); they stay in the baseline. A full run settles deleted files.");
         var report = ReportBuilder.Build(command, request, selection, all, comparison, written, warnings);
-        return report with { Mutation = mutation };
+        return report with { Mutation = mutation, Duplication = MeasureDuplication(root, request, selection, config, cancellationToken) };
+    }
+
+    static DuplicationResult? MeasureDuplication(string root, CodemetrRequest request, FileSelection selection,
+        CodemetrConfig config, CancellationToken cancellationToken)
+    {
+        if (request.DuplicationMinimumTokens is not { } minimumTokens) return null;
+        if (request.Paths.Count == 0 && !request.HasFileList)
+            return DuplicationAnalyzer.Analyze(selection.Documents, minimumTokens: minimumTokens, cancellationToken: cancellationToken);
+
+        var eligibleSelection = selection.Documents.Where(document => !SourceCollector.IsInSkippedDirectory(document.Path)).ToArray();
+        var corpus = eligibleSelection.Length == 0 ? [] : eligibleSelection
+            .Concat(SourceCollector.Collect(root, ["."], config.Exclude)).ToArray();
+        return DuplicationAnalyzer.Analyze(corpus, eligibleSelection.Select(document => document.Path), minimumTokens, cancellationToken);
     }
 
     // An existing baseline only ever tightens: the safe updates are written, new or worse debt and entries

@@ -22,6 +22,8 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
           --format json|text  output format (default: json)
           --include-metrics   check: include per-type metrics in the report
           --mutation-report FILE  import a Stryker mutation-testing-elements v1/v2 JSON report (advisory)
+          --duplication           analyze: report C# code clones (incompatible with --type)
+          --duplication-min-tokens N  minimum clone size (default: 50; requires --duplication)
           --top N             maximum entries per type/member hotspot list (default: 10)
 
         Exit codes: 0 passed, 1 findings, 2 input or usage error.
@@ -37,6 +39,8 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         string? type = null, config = null, baseline = null, mutation = null;
         var format = Json;
         var includeMetrics = false;
+        var duplication = false;
+        int? minimumTokens = null;
         var top = CodemetrService.DefaultTop;
         var paths = new List<string>();
         var listed = new List<string>();
@@ -53,6 +57,8 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
                 case "--mutation-report": mutation = Value(); break;
                 case "--baseline": baseline = Value(); break;
                 case "--include-metrics": includeMetrics = true; break;
+                case "--duplication": duplication = true; break;
+                case "--duplication-min-tokens": minimumTokens = ParseMinimumTokens(Value()); break;
                 case "--format":
                     format = Value();
                     if (format is not (Json or Text)) throw new ArgumentException("--format must be json or text");
@@ -76,7 +82,21 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         {
             Root = root, Paths = paths, ListedFiles = listed, HasFileList = hasFileList, Type = type, ConfigPath = config, BaselinePath = baseline,
             IncludeMetrics = includeMetrics, Top = top, MutationReport = mutation,
+            DuplicationMinimumTokens = DuplicationMinimum(command, type, duplication, minimumTokens),
         }, format);
+    }
+
+    static int ParseMinimumTokens(string text) => int.TryParse(text, out var count) && count > 0
+        ? count : throw new ArgumentException("--duplication-min-tokens must be a positive integer");
+
+    static int? DuplicationMinimum(string command, string? type, bool enabled, int? minimumTokens)
+    {
+        if (!enabled && minimumTokens.HasValue)
+            throw new ArgumentException("--duplication-min-tokens requires --duplication");
+        if (!enabled) return null;
+        if (command != CodemetrService.Analyze) throw new ArgumentException("--duplication is only supported by analyze");
+        if (type is not null) throw new ArgumentException("--duplication cannot be combined with --type; select files or directories");
+        return minimumTokens ?? DuplicationAnalyzer.DefaultMinimumTokens;
     }
 
     static IEnumerable<string> ReadLines(TextReader reader)

@@ -14,5 +14,6 @@ internal sealed record CodemetrRequest
     public string? BaselinePath { get; init; }
     public bool IncludeMetrics { get; init; }
     public string? MutationReport { get; init; }
+    public int? DuplicationMinimumTokens { get; init; }
     public int Top { get; init; } = CodemetrService.DefaultTop;
 }
