@@ -220,7 +220,7 @@ The default threshold follows
 Codemetr uses Roslyn and the matching and aggregation rules above. Use the same
 engine, inputs and metrics definition when comparing numbers across tools.
 
-### Duplicated code lines (unreleased)
+### Duplicated code lines (0.4.0)
 
 `duplication.lineDuplication` and `duplication.files[].lineDuplication` both
 report `eligibleLines`, `duplicatedLines` and `percentage`. An eligible line

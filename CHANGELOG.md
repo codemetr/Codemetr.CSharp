@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-11-29
 
 - Report counts and percentages of duplicated code lines per file and across the selected C# source.
 
