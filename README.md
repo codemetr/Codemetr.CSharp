@@ -7,21 +7,21 @@ C# code metrics per **type and member**, built on Roslyn, with a configurable gu
 ratchet baseline. One JSON report per run, stable rule ids and exit codes, so the same command
 works on a developer machine, in a pre-commit hook and in CI.
 
-| Package | Content |
+| Component | Content |
 | --- | --- |
-| `Codemetr.CSharp` | Library: analyser, rules, guard evaluation, baseline |
+| `Codemetr.CSharp` | Analysis library bundled in the published tool |
 | `Codemetr.CSharp.Tool` | .NET tool `codemetr-csharp` |
 
 Requires .NET 10.
 
-Install version **0.2.0** from nuget.org without a source checkout. See
+Install version **0.3.1** from nuget.org without a source checkout. See
 [branch protection and releases](.github/RELEASING.md) for the manual publication
 workflow. Tool and marketplace-plugin versions are independent.
 
 ## Install and run
 
 ```bash
-dotnet tool install --global Codemetr.CSharp.Tool --version 0.2.0
+dotnet tool install --global Codemetr.CSharp.Tool --version 0.3.1
 
 codemetr-csharp analyze src --format text          # metrics + hotspots, always exit 0 unless input error
 codemetr-csharp check src                          # guard, JSON report, exit 1 on findings
@@ -56,8 +56,8 @@ Definitions, supported syntax, scope restrictions and the opt-in partial guard a
 specified in [measurement definitions](docs/measurement-definitions.md). New metrics
 are advisory; existing declaration reports, baseline identities and default guard
 thresholds remain. Use the [runnable examples](examples/README.md) to inspect these report fields.
-The pinned 0.0.1 self guard is a separate quality check of this repository; it
-does not exercise the new measurements and is not upgraded by installing 0.2.0.
+This repository's self guard uses its own pinned 0.0.1 tool. Feature tests cover
+the newer measurements.
 
 ## Member size and hotspots (0.2.0)
 
@@ -71,7 +71,7 @@ See the [runnable member-size example](examples/member-size/README.md) and
 [precise definitions](docs/measurement-definitions.md#member-size).
 No test coverage is inferred from static metrics.
 
-## Code duplication (unreleased)
+## Code duplication (0.3.0)
 
 ```bash
 codemetr-csharp analyze --duplication --format text

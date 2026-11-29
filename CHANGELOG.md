@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-11-29
+
+- Update the packaged README to install the duplication-capable tool and describe the bundled library.
+
+## 0.3.0 - 2026-11-29
 
 - Add opt-in C# duplication reports with per-file counts, source locations and matching against unchanged files.
 
