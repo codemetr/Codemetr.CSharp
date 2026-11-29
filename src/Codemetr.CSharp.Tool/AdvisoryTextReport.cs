@@ -39,11 +39,16 @@ internal static class AdvisoryTextReport
 
     static void WriteDuplication(DuplicationResult result, TextWriter output)
     {
-        var percentage = result.FilePercentage is { } value ? value.ToString("F2", CultureInfo.InvariantCulture) + "%" : "unavailable";
         output.WriteLine($"Duplication ({result.Scope}, minimum {result.MinimumTokens} tokens): {result.Groups.Count} clone group(s), "
-            + $"{result.FilesWithClones}/{result.Files.Count} selected files with clones ({percentage}), {result.CorpusFileCount} corpus files");
+            + $"{result.FilesWithClones}/{result.Files.Count} selected files with clones ({FormatPercentage(result.FilePercentage)}), {result.CorpusFileCount} corpus files");
+        var total = result.LineDuplication;
+        output.WriteLine($"  Duplicated code lines: {total.DuplicatedLines}/{total.EligibleLines} ({FormatPercentage(total.Percentage)})");
         foreach (var file in result.Files)
-            output.WriteLine($"  {file.File}: {file.OccurrenceCount} occurrence(s)");
+        {
+            var lines = file.LineDuplication;
+            output.WriteLine($"  {file.File}: {file.OccurrenceCount} occurrence(s), "
+                + $"{lines.DuplicatedLines}/{lines.EligibleLines} duplicated code lines ({FormatPercentage(lines.Percentage)})");
+        }
         foreach (var group in result.Groups)
         {
             output.WriteLine($"  Clone ({group.TokenCount} tokens):");
@@ -55,4 +60,8 @@ internal static class AdvisoryTextReport
         foreach (var file in result.InactiveFiles)
             output.WriteLine($"  Contains inactive code: {file}");
     }
+
+    static string FormatPercentage(double? percentage) => percentage is { } value
+        ? value.ToString("F2", CultureInfo.InvariantCulture) + "%"
+        : "unavailable";
 }

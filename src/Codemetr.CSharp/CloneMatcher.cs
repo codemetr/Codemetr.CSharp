@@ -9,7 +9,7 @@ internal sealed class CloneMatcher(IReadOnlyList<DuplicationSource> sources, int
     readonly TokenFingerprints fingerprints = new(sources);
     readonly Dictionary<Sequence, HashSet<Position>> groups = new(new SequenceComparer(sources));
 
-    internal static CloneGroup[] Find(IReadOnlyList<DuplicationSource> sources, int minimumTokens, HashSet<string>? selected,
+    internal static CloneMatch[] Find(IReadOnlyList<DuplicationSource> sources, int minimumTokens, HashSet<string>? selected,
         CancellationToken cancellationToken)
     {
         if (!sources.Any(source => source.Tokens.Length >= minimumTokens)) return [];
@@ -77,17 +77,22 @@ internal sealed class CloneMatcher(IReadOnlyList<DuplicationSource> sources, int
         positions.Add(second);
     }
 
-    CloneGroup[] Report(HashSet<string>? selected) => groups
+    CloneMatch[] Report(HashSet<string>? selected) => groups
         .Where(group => selected is null || group.Value.Any(position => selected.Contains(sources[position.File].Path)))
-        .Select(group => new CloneGroup(group.Key.Length, group.Value.OrderBy(position => position.File).ThenBy(position => position.Start)
-            .Select(position => sources[position.File].Locate(position.Start, group.Key.Length)).ToArray()))
-        .OrderByDescending(group => group.TokenCount).ThenBy(group => group.Occurrences[0].File, StringComparer.Ordinal)
-        .ThenBy(group => group.Occurrences[0].StartLine).ThenBy(group => group.Occurrences[0].StartColumn)
+        .Select(group => new CloneMatch(group.Key.Length, group.Value.OrderBy(position => position.File).ThenBy(position => position.Start).ToArray()))
+        .OrderByDescending(group => group.TokenCount).ThenBy(group => group.Positions[0].File)
+        .ThenBy(group => group.Positions[0].Start)
         .ToArray();
 
     int Predecessor(Position position) => position.Start == 0 ? -position.File - 1 : sources[position.File].Tokens[position.Start - 1];
 
-    readonly record struct Position(int File, int Start);
+    internal readonly record struct Position(int File, int Start);
+
+    internal sealed record CloneMatch(int TokenCount, Position[] Positions)
+    {
+        internal CloneGroup Locate(IReadOnlyList<DuplicationSource> files) =>
+            new(TokenCount, Positions.Select(position => files[position.File].Locate(position.Start, TokenCount)).ToArray());
+    }
 
     readonly record struct Sequence(Position First, int Length, ulong Hash);
 

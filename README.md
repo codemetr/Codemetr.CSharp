@@ -86,6 +86,9 @@ lists clone groups, source ranges, counts per selected file, and the percentage
 of measured selected files with clones. A file selection still finds matching
 blocks in unchanged files. See the [measurement definition](docs/measurement-definitions.md#code-duplication).
 
+The unreleased line metric adds counts and percentages of duplicated code
+lines per selected file and across the selection.
+
 ## Metrics
 
 Each type declaration is measured on its own, nested types included. Members belong to the
