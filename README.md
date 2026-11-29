@@ -71,6 +71,21 @@ See the [runnable member-size example](examples/member-size/README.md) and
 [precise definitions](docs/measurement-definitions.md#member-size).
 No test coverage is inferred from static metrics.
 
+## Code duplication (unreleased)
+
+```bash
+codemetr-csharp analyze --duplication --format text
+codemetr-csharp analyze src --duplication --duplication-min-tokens 75
+git -c core.quotePath=false diff --name-only HEAD |
+  codemetr-csharp analyze --files-from - --duplication
+```
+
+Duplication is an opt-in advisory metric. It finds repeated C# token sequences
+within and across files, using a minimum of 50 tokens by default. The report
+lists clone groups, source ranges, counts per selected file, and the percentage
+of measured selected files with clones. A file selection still finds matching
+blocks in unchanged files. See the [measurement definition](docs/measurement-definitions.md#code-duplication).
+
 ## Metrics
 
 Each type declaration is measured on its own, nested types included. Members belong to the

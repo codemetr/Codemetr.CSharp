@@ -30,8 +30,29 @@ internal static class AdvisoryTextReport
         foreach (var cohesion in report.Cohesion ?? [])
             if (cohesion.Applicable && cohesion.Groups.Count > 1)
                 output.WriteLine($"Cohesion {cohesion.Type}: {cohesion.Groups.Count} disconnected instance-method groups (advisory)");
+        if (report.Duplication is { } duplication)
+            WriteDuplication(duplication, output);
         if (report.Mutation is { } mutation)
             output.WriteLine($"Imported mutation score: {mutation.Score?.ToString("F2", CultureInfo.InvariantCulture) ?? "unavailable"}; "
                 + $"detected {mutation.Detected}, undetected {mutation.Undetected}, excluded/pending {mutation.Excluded}; SHA256 {mutation.Sha256}; {mutation.Scope}");
+    }
+
+    static void WriteDuplication(DuplicationResult result, TextWriter output)
+    {
+        var percentage = result.FilePercentage is { } value ? value.ToString("F2", CultureInfo.InvariantCulture) + "%" : "unavailable";
+        output.WriteLine($"Duplication ({result.Scope}, minimum {result.MinimumTokens} tokens): {result.Groups.Count} clone group(s), "
+            + $"{result.FilesWithClones}/{result.Files.Count} selected files with clones ({percentage}), {result.CorpusFileCount} corpus files");
+        foreach (var file in result.Files)
+            output.WriteLine($"  {file.File}: {file.OccurrenceCount} occurrence(s)");
+        foreach (var group in result.Groups)
+        {
+            output.WriteLine($"  Clone ({group.TokenCount} tokens):");
+            foreach (var occurrence in group.Occurrences)
+                output.WriteLine($"    {occurrence.File}:{occurrence.StartLine}:{occurrence.StartColumn}-{occurrence.EndLine}:{occurrence.EndColumn}");
+        }
+        foreach (var file in result.UnparsedFiles)
+            output.WriteLine($"  Syntax errors, omitted: {file}");
+        foreach (var file in result.InactiveFiles)
+            output.WriteLine($"  Contains inactive code: {file}");
     }
 }

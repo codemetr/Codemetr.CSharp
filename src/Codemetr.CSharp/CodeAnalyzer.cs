@@ -107,7 +107,7 @@ public static class CodeAnalyzer
         yield return $"{sorted.Length} file(s) contain inactive #if code that is not measured: {string.Join(", ", sorted.Take(ListedFiles))}{more}.";
     }
 
-    static SyntaxTree Parse(SourceDocument document, CancellationToken cancellationToken) =>
+    internal static SyntaxTree Parse(SourceDocument document, CancellationToken cancellationToken) =>
         CSharpSyntaxTree.ParseText(document.Text, ParseOptions, document.Path, cancellationToken: cancellationToken);
 
     // The last dotted segment without type parameters: "Shop.Repo<T>" -> "Repo".

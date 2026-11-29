@@ -174,3 +174,48 @@ file, type, member and then line. --top independently limits both existing type
 hotspots and this list; zero suppresses both. File/type selection limits its scope.
 No coverage is inferred or joined. Empty lists mean no selected executable members
 (or --top 0), not proof that a project has no risks. Short code does not prove SRP.
+
+## Code duplication
+
+`analyze --duplication` reports repeated C# token sequences. The default
+minimum is 50 tokens, inclusive. `--duplication-min-tokens N` sets a positive
+override for that run. The two formats expose an advisory file metric.
+
+Token comparison ignores whitespace, comments, using directives and attributes.
+Numeric, character and string token contents are ignored within each token kind,
+including raw strings and interpolated string text. The spelling of identifiers,
+operators, keywords and tokens inside interpolation expressions is compared.
+Using statements and declarations still participate. The active syntax selected
+by Codemetr's parse options supplies the token stream. Syntax-invalid files are
+listed in `unparsedFiles`, and files with disabled source in `inactiveFiles`.
+
+Candidate pairs start at a file boundary or follow different normalized tokens.
+Extend each pair to the longest equal sequence ending before a differing token,
+a file boundary or overlap between same-file spans. A clone group combines the
+distinct locations of pairs whose longest sequence is identical. A group can
+include several locations in one file. Each location has an ordinal,
+root-relative report path and one-based inclusive physical line and column
+coordinates. Groups are sorted longest first, with source order breaking ties.
+
+The eligible corpus follows existing generated-file, build-directory and
+configuration exclusions. A full run compares all eligible files. If you supply
+paths or `--files-from`, the corpus also includes eligible unchanged files
+throughout the root, regardless of compilation `context`. A group appears
+when at least one of its occurrences belongs to a selected file. All locations
+in that group are shown. The per-file table lists successfully parsed selected
+files and counts each occurrence once for each group it belongs to.
+
+`filePercentage` is 100 times the number of selected files with one or more
+occurrences divided by the number of successfully parsed selected files. It is
+zero when all measured selected files are clean and null when no selected file
+is measured. An empty selection skips the clone scan. JSON reports the metric
+under `duplication` in the existing schema. Path and file-list selection are
+supported. A type query is incompatible with this file-level metric.
+
+The library entry point is `DuplicationAnalyzer.Analyze`. It measures supplied
+source documents and an optional selection of paths. Callers use
+`SourceCollector` when they need the CLI's source exclusions.
+The default threshold follows
+[Codacy's C# configuration](https://docs.codacy.com/repositories-configure/codacy-configuration-file/#pmd-cpd-duplication).
+Codemetr uses Roslyn and the matching and aggregation rules above. Use the same
+engine, inputs and metrics definition when comparing numbers across tools.
