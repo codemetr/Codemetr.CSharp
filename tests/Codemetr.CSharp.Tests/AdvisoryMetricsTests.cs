@@ -81,6 +81,48 @@ public sealed class AdvisoryMetricsTests
     }
 
     [Fact]
+    public void DirectedBridgesKeepCyclesAndTheirWitnessesSeparate()
+    {
+        var graph = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["Tail"] = [],
+            ["D"] = ["C", "Tail"],
+            ["C"] = ["D"],
+            ["B"] = ["A", "C"],
+            ["A"] = ["B"],
+        };
+
+        Assert.Collection(StrongComponents.Cycles(graph), first =>
+        {
+            Assert.Equal(["A", "B"], first.Nodes);
+            Assert.Equal(["A", "B", "A"], first.Witness);
+        }, second =>
+        {
+            Assert.Equal(["C", "D"], second.Nodes);
+            Assert.Equal(["C", "D", "C"], second.Witness);
+        });
+    }
+
+    [Fact]
+    public void CohesionGroupsTransitiveCallsAndOrdersDisconnectedMethods()
+    {
+        const string code = """
+            class A
+            {
+                int x, y;
+                void Solo() { y++; }
+                void Third() { x++; }
+                void First() { Second(); }
+                void Second() { Third(); }
+            }
+            """;
+        var metric = Assert.Single(Source.Analyze(code).Cohesion);
+        Assert.True(metric.Applicable);
+        Assert.Collection(metric.Groups, group => Assert.Equal(["A.First()", "A.Second()", "A.Third()"], group),
+            group => Assert.Equal(["A.Solo()"], group));
+    }
+
+    [Fact]
     public void CohesionDistinguishesOverloadsShadowingAndNameof()
     {
         var overloaded = Source.Analyze("class A { int x; void M() { N(1); } void N(int v) { x++; } void N(string v) { } }").Cohesion.Single();
