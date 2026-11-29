@@ -22,3 +22,11 @@ It reported its 50-token match against the unchanged
 `src/Codemetr.CSharp/StrongComponents.cs` and kept the selection denominator
 at one file. The unrelated same-file clone group in
 `src/Codemetr.CSharp.Tool/BaselineScopeFactory.cs` was omitted.
+
+## Pull request review
+
+The Codacy check for `a047b5e` reported that the internal `Seed` value type in
+`CloneMatcher.cs` lacked `IEquatable<T>`. The seed is now a record struct,
+which generates the equality implementation and retains inline dictionary
+storage. The matching algorithm and report contract are unchanged.
+[Codacy annotation on PR 9](https://github.com/codemetr/Codemetr.CSharp/pull/9/checks?check_run_id=141490279358)

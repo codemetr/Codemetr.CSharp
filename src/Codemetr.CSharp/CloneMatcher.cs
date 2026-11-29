@@ -91,10 +91,8 @@ internal sealed class CloneMatcher(IReadOnlyList<DuplicationSource> sources, int
 
     readonly record struct Sequence(Position First, int Length, ulong Hash);
 
-    struct Seed(Position first, int predecessor)
+    record struct Seed(Position First, int Predecessor)
     {
-        internal Position First { get; } = first;
-        internal int Predecessor { get; } = predecessor;
         internal Dictionary<int, List<Position>>? ByPredecessor { get; private set; }
 
         internal void Add(Position position, int previous)
