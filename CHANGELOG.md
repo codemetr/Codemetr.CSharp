@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 - 2026-11-30
+
+- Share baseline scope construction and graph traversal across the existing metrics.
+- Add regression tests for transitive cohesion groups and deterministic cycle witnesses.
+
 ## 0.4.0 - 2026-11-29
 
 - Report counts and percentages of duplicated code lines per file and across the selected C# source.

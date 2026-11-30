@@ -14,14 +14,14 @@ works on a developer machine, in a pre-commit hook and in CI.
 
 Requires .NET 10.
 
-Install version **0.4.0** from nuget.org without a source checkout. See
+Install version **0.4.1** from nuget.org without a source checkout. See
 [branch protection and releases](.github/RELEASING.md) for the manual publication
 workflow. Tool and marketplace-plugin versions are independent.
 
 ## Install and run
 
 ```bash
-dotnet tool install --global Codemetr.CSharp.Tool --version 0.4.0
+dotnet tool install --global Codemetr.CSharp.Tool --version 0.4.1
 
 codemetr-csharp analyze src --format text          # metrics + hotspots, always exit 0 unless input error
 codemetr-csharp check src                          # guard, JSON report, exit 1 on findings
