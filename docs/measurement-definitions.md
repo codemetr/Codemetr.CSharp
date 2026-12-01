@@ -241,3 +241,16 @@ selection percentage is 100 times total duplicated lines divided by total
 eligible lines. It is zero for eligible lines without matches and null when
 there are no eligible lines. Formatting can change this line-based percentage
 even when it preserves the token sequences and clone groups.
+
+## SOLID evidence scope
+
+S uses connected components of implemented instance methods. Two methods that
+use the same own field are connected, including calls made through that field.
+O checks diagnostics on switch inputs and case patterns independently of arm
+results. A selected unresolved site receives unavailable status. With evaluated
+project inputs, each physical switch counts once per variant group, even if a
+linked file occurs in multiple captures. A review group requires at least two
+distinct sites. L records a direct unconditional rejection at its declaration,
+including inheritable class and interface defaults, once per rejecting body.
+The behavioral promise and the effect on a real caller require separate review.
+I reports observed consumer sets. D enforces explicit namespace boundaries.

@@ -280,17 +280,42 @@ scope and evidence for review. These opt-in observations have no combined score.
 
 **S** reports the existing state-based cohesion groups at the logical type's
 source location. Two or more groups invite review of the type's reasons to
-change. Types with insufficient instance state or methods are unavailable.
+change. A call through an own instance field counts as use of that field.
+Types with insufficient instance state or methods are unavailable.
 
 **O** groups repeated switch statements and expressions over one enum, or over
 the same two or more directly matched runtime types. Sites in measurable
 context participate even when the report selects only one of them. A closed
 variant set can legitimately use repeated dispatch. Empty results mean no
-matching repetition was observed within that scope.
+matching repetition was observed within that scope. An unavailable row lists
+selected sites with unresolved inputs or case labels. A source-only run can
+still bind a valid name to a different project’s type when projects share a
+namespace or import. For decisions about those sites, use project inputs.
 
-**L** lists overrides and interface implementations whose method or accessor
+To bind O in a built SDK project, capture its compiler arguments for the same
+configuration and target framework. Run this from the checkout being measured.
+For a multi-target project, pass the same `-p:TargetFramework=...` to both commands.
+
+```bash
+dotnet build src/App/App.csproj -c Release
+dotnet msbuild src/App/App.csproj -nologo -t:Compile -p:Configuration=Release \
+  -p:ProvideCommandLineArgs=true -p:SkipCompilerExecution=true \
+  -p:BuildProjectReferences=false -p:NonExistentFile=__codemetr_capture__ \
+  -getProperty:MSBuildProjectDirectory,AssemblyName -getItem:CscCommandLineArgs > app.json
+codemetr-csharp analyze --root . --solid-principle O --dispatch-context app.json
+```
+
+Repeat `--dispatch-context` for each participating project. O covers only the
+supplied compilations and groups sites by assembly-qualified variant identity.
+Keep the source files, generated files on disk and reference assemblies at the
+captured paths. Recapture after a build or input change. Codemetr reads the
+compiler inputs directly. Source produced only in memory by generators may be
+unresolved. Other sections and the top-level completeness counts use the ordinary
+source context.
+
+**L** lists overrides, interface implementations and inheritable defaults whose method or accessor
 body consists of a direct throw of a newly created `System.NotSupportedException`.
-Each row names the inherited contract and the implementation location. Check
+Each row identifies the contract or default and the throw location. Check
 whether that contract permits the exception. Conditional behavior, indirect
 throws and general behavioral substitutability require separate evidence.
 

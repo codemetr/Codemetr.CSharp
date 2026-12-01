@@ -22,6 +22,13 @@ internal static class SolidSelection
     public static bool Incomplete(CodemetrReport report) => report.Command == CodemetrService.Check
         && report.Solid is { } solid && solid["d"].Any(row => row.Status == "unavailable");
 
+    public static IReadOnlyList<string> Contexts(string? solid, List<string> contexts)
+    {
+        if (contexts.Count > 0 && solid?.Contains('O') != true)
+            throw new ArgumentException("--dispatch-context requires --solid or --solid-principle O");
+        return contexts;
+    }
+
     public static string All(string command) => command == CodemetrService.Analyze ? SolidAnalysis.Principles
         : throw new ArgumentException("SOLID observations require analyze");
 }

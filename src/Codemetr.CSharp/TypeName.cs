@@ -4,11 +4,14 @@ namespace Codemetr.CSharp;
 internal static class TypeName
 {
     public static bool Matches(TypeMetrics type, string query, bool allowSuffix)
+        => Matches(type.Name, type.FullName, query, allowSuffix);
+
+    internal static bool Matches(string name, string fullName, string query, bool allowSuffix)
     {
-        foreach (var candidate in new[] { type.FullName, WithoutTypeParameters(type.FullName) })
+        foreach (var candidate in new[] { fullName, WithoutTypeParameters(fullName) })
             if (candidate == query || (allowSuffix && candidate.EndsWith("." + query, StringComparison.Ordinal)))
                 return true;
-        return type.Name == query;
+        return name == query;
     }
 
     /// <summary>
