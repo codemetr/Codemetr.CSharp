@@ -97,8 +97,9 @@ known violation also appears in the report. The JSON `solid.d` section holds the
 boundary verdicts. The ordinary baseline still covers its original metric rules.
 
 See the [measurement reference](measurement-definitions.md#solid-evidence-scope)
-for inclusion rules and the [17-case calibration](../specs/020-solid-project-evidence/calibration.md)
-for examples of signals, legitimate patterns and missed cases.
+for inclusion rules. The [17-case calibration](../specs/020-solid-project-evidence/calibration.md)
+compares source judgments with reported rows. The [Serilog and Polly calibration](github-solid-calibration.md)
+shows how to interpret a review hint, a missed contract failure and an inconclusive boundary check.
 
 ## Bind observations to a build
 

@@ -1,0 +1,346 @@
+{
+  "analyzerCommit": "a2b6e37527efa031e5a730498e5478be15ad9cce",
+  "selection": "Ten purposively preselected source questions. Supplementary controls are outside this cohort.",
+  "judgmentKey": "yes = change warranted for the named scenario, no = no change warranted, unclear = insufficient evidence",
+  "rowKey": "matchedRow is the subject or site result in both the original run and the diagnostic-only strong-name replay. Scope fields distinguish their binding status.",
+  "scopes": {
+    "Serilog v4.3.0 / net8.0": {
+      "coveredSelectedFiles": 112,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    },
+    "Serilog v4.3.0 / netstandard2.0": {
+      "coveredSelectedFiles": 112,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    },
+    "Polly.Core, Polly.Extensions, Polly.RateLimiting 8.5.2 / net8.0": {
+      "coveredSelectedFiles": 197,
+      "original": {
+        "compilerErrors": 3,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": false
+      },
+      "unmeasuredPartial": "One generated file in Polly.Extensions"
+    },
+    "Polly 8.5.2 / net6.0": {
+      "coveredSelectedFiles": 172,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    },
+    "Polly.Core 8.5.2 / net8.0": {
+      "coveredSelectedFiles": 174,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    },
+    "Polly.Core before PR 2101 / net8.0": {
+      "coveredSelectedFiles": 174,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    },
+    "Polly.Core after PR 2101 / net8.0": {
+      "coveredSelectedFiles": 174,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    },
+    "Serilog before PR 2060 / net8.0": {
+      "coveredSelectedFiles": 107,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    },
+    "Serilog after PR 2060 / net8.0": {
+      "coveredSelectedFiles": 107,
+      "original": {
+        "compilerErrors": 1,
+        "bindingComplete": false
+      },
+      "diagnosticReplay": {
+        "compilerErrors": 0,
+        "bindingComplete": true
+      }
+    }
+  },
+  "preselected": [
+    {
+      "principle": "S",
+      "subject": "Serilog.Parsing.MessageTemplateParser",
+      "question": "Do the grammar branches have independent reasons to change?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Serilog v4.3.0 / net8.0",
+      "matchedRow": "unavailable",
+      "conclusion": "No. The parser converts one grammar to tokens, including the fallback to text for malformed syntax.",
+      "source": "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Parsing/MessageTemplateParser.cs#L17-L75",
+      "support": [
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Core/IMessageTemplateParser.cs#L15-L20",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Parsing/MessageTemplateParserTests.cs#L108-L140",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Parsing/MessageTemplateParserTests.cs#L266-L309"
+      ]
+    },
+    {
+      "principle": "S",
+      "subject": "Polly.CircuitBreaker.CircuitStateController<T>",
+      "question": "Should state, time, telemetry and callbacks be split?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Polly.Core, Polly.Extensions, Polly.RateLimiting 8.5.2 / net8.0",
+      "matchedRow": "observed",
+      "conclusion": "No. A transition updates state and schedules its notification together. CircuitBehavior supplies the decision.",
+      "source": "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Core/CircuitBreaker/Controller/CircuitStateController.cs#L5-L46",
+      "support": [
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Core/CircuitBreaker/Controller/CircuitStateController.cs#L195-L221",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Core/CircuitBreaker/Controller/CircuitStateController.cs#L269-L290",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/test/Polly.Core.Tests/CircuitBreaker/Controller/CircuitStateControllerTests.cs#L24-L66"
+      ]
+    },
+    {
+      "principle": "O",
+      "subject": "Serilog.Data.LogEventPropertyValueVisitor<TState,TResult>.Visit",
+      "question": "Does adding a value-processing operation require editing the dispatcher?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Serilog v4.3.0 / net8.0",
+      "matchedRow": "no matching row",
+      "conclusion": "No. An override implements a new operation over existing value kinds. Adding a value kind is a different question.",
+      "source": "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Data/LogEventPropertyValueVisitor.cs#L35-L62",
+      "support": [
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Data/LogEventPropertyValueVisitor.cs#L96-L109",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Formatting/Json/JsonValueFormatter.cs#L20-L60",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Data/LogEventPropertyValueRewriterTests.cs#L3-L46"
+      ]
+    },
+    {
+      "principle": "O",
+      "subject": "Polly.RateLimiterResiliencePipelineBuilderExtensions.AddRateLimiter",
+      "question": "Does registering a new strategy require changing the core builder?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Polly.Core, Polly.Extensions, Polly.RateLimiting 8.5.2 / net8.0",
+      "matchedRow": "no matching row",
+      "conclusion": "No. The rate-limiter package registers its strategy through AddStrategy.",
+      "source": "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.RateLimiting/RateLimiterResiliencePipelineBuilderExtensions.cs#L101-L127",
+      "support": [
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Core/ResiliencePipelineBuilderExtensions.cs#L57-L84",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.RateLimiting/Polly.RateLimiting.csproj#L28-L31",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/test/Polly.RateLimiting.Tests/RateLimiterResiliencePipelineBuilderExtensionsTests.cs#L85-L104"
+      ]
+    },
+    {
+      "principle": "L",
+      "subject": "Serilog.Core.Sinks.SafeAggregateSink.Emit",
+      "question": "Does handling sink failures break the contract of the selected logging path?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Serilog v4.3.0 / net8.0",
+      "matchedRow": "no matching row",
+      "conclusion": "No. WriteTo continues delivery after a sink fails. AuditTo uses a different aggregate and propagates failure.",
+      "source": "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Core/Sinks/SafeAggregateSink.cs#L17-L40",
+      "support": [
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Core/ILogEventSink.cs#L21-L30",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/LoggerConfiguration.cs#L130-L149",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Core/SafeAggregateSinkTests.cs#L5-L34",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Core/AuditSinkTests.cs#L5-L23"
+      ]
+    },
+    {
+      "principle": "L",
+      "subject": "Polly.Simmy.Outcomes.ChaosOutcomeStrategy<T>.ExecuteCore",
+      "question": "Does ExecuteCore preserve the outcome contract for a missing or exceptional injected outcome?",
+      "firstReview": "yes",
+      "secondReview": "yes",
+      "scope": "Polly.Core before PR 2101 / net8.0",
+      "matchedRow": "no matching row",
+      "conclusion": "No. Both regressions failed before PR 2101. The missing L row is a behavioral false negative.",
+      "source": "https://github.com/App-vNext/Polly/blob/66e97a0a596933e222e0e79ba4585ec0cbd0578f/src/Polly.Core/Simmy/Outcomes/ChaosOutcomeStrategy.cs#L19-L44",
+      "support": [
+        "https://github.com/App-vNext/Polly/blob/66e97a0a596933e222e0e79ba4585ec0cbd0578f/src/Polly.Core/ResilienceStrategy.TResult.cs#L20-L30",
+        "https://github.com/App-vNext/Polly/blob/66e97a0a596933e222e0e79ba4585ec0cbd0578f/src/Polly.Core/Simmy/Outcomes/ChaosOutcomeStrategyOptions.cs#L24-L31",
+        "https://github.com/App-vNext/Polly/pull/2101"
+      ]
+    },
+    {
+      "principle": "I",
+      "subject": "Serilog.ILogger",
+      "question": "Must a forwarding ILogger implement more than Write(LogEvent)?",
+      "firstReview": "yes",
+      "secondReview": "unclear",
+      "scope": "Serilog v4.3.0 / netstandard2.0",
+      "matchedRow": "review",
+      "conclusion": "Yes against the netstandard2.0 assembly. The one-method implementation produced 78 CS0535 errors. The review row measures callers.",
+      "source": "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/ILogger.cs#L126-L151",
+      "support": [
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Serilog.csproj#L24-L46",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Support/DelegatingLogger.cs#L1-L21",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/MethodOverloadConventionTests.cs#L53-L69",
+        "https://github.com/serilog/serilog/issues/861",
+        "https://github.com/serilog/serilog/pull/1435"
+      ]
+    },
+    {
+      "principle": "I",
+      "subject": "Polly.Caching.ISyncCacheProvider<TResult>",
+      "question": "Does the synchronous cache provider require unused or asynchronous operations?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Polly 8.5.2 / net6.0",
+      "matchedRow": "observed",
+      "conclusion": "No for CacheEngine. It uses TryGet and Put, and AsyncCacheEngine has a separate contract.",
+      "source": "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly/Caching/ISyncCacheProvider.cs#L31-L54",
+      "support": [
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly/Caching/CacheEngine.cs#L7-L34",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly/Caching/CacheEngine.cs#L48-L64",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly/Caching/AsyncCacheEngine.cs#L7-L33",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/test/Polly.Specs/Caching/SerializingCacheProviderSpecs.cs#L249-L269"
+      ]
+    },
+    {
+      "principle": "D",
+      "subject": "Serilog.Core.Logger / Serilog.Core.ILogEventSink",
+      "question": "Does the Serilog core depend on the file-sink package?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Serilog v4.3.0 / net8.0",
+      "matchedRow": "observed",
+      "conclusion": "The core project has no direct reference to the file adapter. The file adapter references Serilog. The original D gate was inconclusive.",
+      "source": "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Core/Logger.cs#L26-L55",
+      "support": [
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/README.md#L59-L67",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Serilog.csproj#L48-L76",
+        "https://github.com/serilog/serilog-sinks-file/blob/53280f51d74deaa3e1bcde686a1653737832422d/src/Serilog.Sinks.File/Serilog.Sinks.File.csproj#L18-L22",
+        "https://github.com/serilog/serilog-sinks-file/blob/53280f51d74deaa3e1bcde686a1653737832422d/src/Serilog.Sinks.File/Sinks/File/IFileSink.cs#L20-L28"
+      ],
+      "namespaceRule": "Serilog -> Serilog.Sinks.File",
+      "originalContextRow": "unavailable"
+    },
+    {
+      "principle": "D",
+      "subject": "Polly.PollyServiceCollectionExtensions / Polly.Registry.ResiliencePipelineProvider<TKey>",
+      "question": "Can the core registry be used independently of the dependency-injection adapter?",
+      "firstReview": "no",
+      "secondReview": "no",
+      "scope": "Polly.Core 8.5.2 / net8.0",
+      "matchedRow": "observed",
+      "conclusion": "Yes. Polly.Extensions references Polly.Core. Its adapter declares namespace Polly. The namespace probe covers only Polly.Core source.",
+      "source": "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Extensions/DependencyInjection/PollyServiceCollectionExtensions.cs#L62-L84",
+      "support": [
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/docs/advanced/dependency-injection.md#L3-L15",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Extensions/DependencyInjection/PollyServiceCollectionExtensions.cs#L1-L16",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Extensions/Polly.Extensions.csproj#L32-L40",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/src/Polly.Core/Polly.Core.csproj#L22-L37",
+        "https://github.com/App-vNext/Polly/blob/a953ba8119074d7f63cc69643d4ef1d1de52ee3f/test/Polly.Extensions.Tests/DependencyInjection/PollyServiceCollectionExtensionTests.cs#L47-L65"
+      ],
+      "namespaceRule": "Polly -> Microsoft.Extensions.DependencyInjection",
+      "originalContextRow": "unavailable"
+    }
+  ],
+  "supplementary": [
+    {
+      "principle": "I",
+      "subject": "Serilog.ILogger",
+      "scope": "Serilog v4.3.0 / net8.0",
+      "matchedRow": "review",
+      "conclusion": "The same Write(LogEvent)-only implementation compiled against the net8.0 assembly. Both targets triggered on SecondaryLoggerSink and LoggerExtensions.",
+      "source": "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/ILogger.cs#L126-L151",
+      "support": [
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Serilog.csproj#L24-L46",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Support/DelegatingLogger.cs#L1-L21"
+      ]
+    },
+    {
+      "principle": "L",
+      "subject": "Polly.Simmy.Outcomes.ChaosOutcomeStrategy<T>.ExecuteCore",
+      "scope": "Polly.Core after PR 2101 / net8.0",
+      "matchedRow": "no matching row",
+      "conclusion": "The same two PR regression tests passed after the repair. ExecuteCore preserves an exception outcome and delegates to the callback for a missing outcome.",
+      "source": "https://github.com/App-vNext/Polly/blob/41d27ff055df2175d6b048a823d3131158ff20b1/src/Polly.Core/Simmy/Outcomes/ChaosOutcomeStrategy.cs#L19-L46",
+      "support": [
+        "https://github.com/App-vNext/Polly/blob/41d27ff055df2175d6b048a823d3131158ff20b1/test/Polly.Core.Tests/Simmy/Outcomes/ChaosOutcomeStrategyTests.cs#L158-L216",
+        "https://github.com/App-vNext/Polly/pull/2101"
+      ]
+    },
+    {
+      "principle": "S",
+      "subject": "Serilog.Context.EnricherStack.Enumerator",
+      "scope": "Serilog v4.3.0 / net8.0",
+      "matchedRow": "review",
+      "conclusion": "Selected after inspecting the output. The isolated Dispose is empty. Source review found one iterator role.",
+      "source": "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Context/EnricherStack.cs#L55-L89",
+      "support": [
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/src/Serilog/Context/LogContext.cs#L201-L211",
+        "https://github.com/serilog/serilog/blob/1b461379f4e218a939d5c94897df2a1dbbf90573/test/Serilog.Tests/Context/LogContextTests.cs#L140-L168"
+      ]
+    },
+    {
+      "principle": "S",
+      "subject": "Serilog.Configuration.LoggerSinkConfiguration",
+      "scope": "Serilog before PR 2060 / net8.0",
+      "matchedRow": "review",
+      "conclusion": "Both source readers identified a need for separate sink creation. The review row groups instance methods and omits static Wrap.",
+      "source": "https://github.com/serilog/serilog/blob/73325f64a1e4192751c3c067a300c1f541a7d443/src/Serilog/Configuration/LoggerSinkConfiguration.cs#L268-L298",
+      "support": [
+        "https://github.com/serilog/serilog/blob/73325f64a1e4192751c3c067a300c1f541a7d443/src/Serilog/Configuration/LoggerSinkConfiguration.cs#L299-L314",
+        "https://github.com/serilog/serilog/pull/2060"
+      ]
+    },
+    {
+      "principle": "S",
+      "subject": "Serilog.Configuration.LoggerSinkConfiguration",
+      "scope": "Serilog after PR 2060 / net8.0",
+      "matchedRow": "observed",
+      "conclusion": "Both readers found the identified need addressed. CreateSink permits independent creation, Wrap manages lifetime, and Sink applies level registration.",
+      "source": "https://github.com/serilog/serilog/blob/e28690fa779f6cf6a437d260d5cab25eca683e1b/src/Serilog/Configuration/LoggerSinkConfiguration.cs#L291-L315",
+      "support": [
+        "https://github.com/serilog/serilog/blob/e28690fa779f6cf6a437d260d5cab25eca683e1b/src/Serilog/Configuration/LoggerSinkConfiguration.cs#L317-L345",
+        "https://github.com/serilog/serilog/blob/e28690fa779f6cf6a437d260d5cab25eca683e1b/src/Serilog/Configuration/LoggerSinkConfiguration.cs#L61-L85",
+        "https://github.com/serilog/serilog/blob/e28690fa779f6cf6a437d260d5cab25eca683e1b/test/Serilog.Tests/Configuration/LoggerSinkConfigurationTests.cs#L5-L33",
+        "https://github.com/serilog/serilog/blob/e28690fa779f6cf6a437d260d5cab25eca683e1b/test/Serilog.Tests/Configuration/LoggerSinkConfigurationTests.cs#L35-L57",
+        "https://github.com/serilog/serilog/pull/2060"
+      ]
+    }
+  ]
+}
