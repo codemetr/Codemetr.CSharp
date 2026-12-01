@@ -87,7 +87,8 @@ of measured selected files with clones. A file selection still finds matching
 blocks in unchanged files. See the [measurement definition](docs/measurement-definitions.md#code-duplication).
 
 Version 0.4.0 adds counts and percentages of duplicated code lines per
-selected file and across the selection.
+selected file and across the selection. The [runnable duplication example](examples/duplication/README.md)
+shows both scopes and how changing the minimum token count affects the result.
 
 ## Metrics
 
@@ -234,8 +235,8 @@ never renamed. `hotspots` are display strings, not part of the contract; use `ty
 - **The gate is a full `check` in CI** on every pull request, with the configuration and baseline
   of the repository. Protect `codemetr.json` and `codemetr.baseline.json` with code-owner review,
   since whoever edits them decides the rules.
-- In GitHub Actions: `dotnet tool install --global Codemetr.CSharp.Tool` and
-  `codemetr-csharp check --format text`.
+- In GitHub Actions, restore the pinned tool and run `codemetr-csharp check`
+  using the [example workflow](https://github.com/codemetr/skills/blob/main/examples/codemetr-guard.yml).
 
 ## Library
 
