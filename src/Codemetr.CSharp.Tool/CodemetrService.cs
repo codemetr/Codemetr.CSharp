@@ -45,7 +45,7 @@ internal static class CodemetrService
             warnings.Add($"{comparison.Unverified.Count} recorded violation(s) could not be verified in this run (inactive #if code, or a deleted " +
                 "file in a file-list run); they stay in the baseline. A full run settles deleted files.");
         var report = ReportBuilder.Build(command, request, selection, all, comparison, written, warnings);
-        return report with { Solid = solid, Mutation = mutation, Duplication = MeasureDuplication(root, request, selection, config, cancellationToken) };
+        return SolidSelection.ApplyVerdict(command, report with { Solid = solid, Mutation = mutation, Duplication = MeasureDuplication(root, request, selection, config, cancellationToken) });
     }
 
     static DuplicationResult? MeasureDuplication(string root, CodemetrRequest request, FileSelection selection,

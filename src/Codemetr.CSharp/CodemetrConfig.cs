@@ -12,6 +12,9 @@ public sealed record CodemetrConfig
     /// <summary>Explicitly use whole measurable partial-type values for guard checks; defaults to declaration rules.</summary>
     public bool AggregatePartialTypes { get; init; }
 
+    /// <summary>Optional source-to-forbidden namespace rules for the explicit dependency boundary check.</summary>
+    public DependencyBoundary[] DependencyBoundaries { get; init; } = [];
+
     /// <summary>Rules on top of the defaults.</summary>
     public GuardRules? Rules { get; init; }
     /// <summary>Overrides in order; later matches win.</summary>
@@ -32,6 +35,7 @@ public sealed record CodemetrConfig
         if (config.Overrides is null || config.Exclude is null || config.Context is null || config.Context.Length == 0
             || config.Exclude.Concat(config.Context).Any(string.IsNullOrWhiteSpace))
             throw new InvalidDataException("codemetr configuration: 'overrides', 'exclude' and 'context' must be arrays of non-empty values");
+        DependencyBoundary.Validate(config.DependencyBoundaries);
         foreach (var rule in config.Overrides)
         {
             if (rule is null || rule.Rules is null) throw new InvalidDataException("A codemetr override needs 'rules'");

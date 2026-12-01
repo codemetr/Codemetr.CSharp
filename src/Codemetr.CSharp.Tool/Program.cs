@@ -37,7 +37,7 @@ internal static class Program
             foreach (var warning in report.Warnings ?? []) await stderr.WriteLineAsync("codemetr-csharp: warning: " + warning);
             await stdout.WriteLineAsync(JsonSerializer.Serialize(report, Codemetr.CSharp.CodemetrJson.Options));
         }
-        if (report.ParseErrors.Count > 0) return ExitCodes.InputError;
+        if (report.ParseErrors.Count > 0 || SolidSelection.Incomplete(report)) return ExitCodes.InputError;
         // analyze only reports; check and baseline are verdicts.
         return options.Command != CodemetrService.Analyze && !report.Passed ? ExitCodes.Findings : ExitCodes.Passed;
     }

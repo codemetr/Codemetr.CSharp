@@ -51,7 +51,7 @@ internal static class ClassCoupling
 
     // The type a referenced symbol couples to: the type itself, the owner of a static or extension member,
     // or the type an instance member is reached through.
-    static ITypeSymbol? ReferencedType(ISymbol symbol, SimpleNameSyntax name, SemanticModel model) => symbol switch
+    internal static ITypeSymbol? ReferencedType(ISymbol symbol, SimpleNameSyntax name, SemanticModel model) => symbol switch
     {
         ITypeSymbol typeSymbol => typeSymbol,
         IMethodSymbol { ReducedFrom: { } extension } => extension.ContainingType,

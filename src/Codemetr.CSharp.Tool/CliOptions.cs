@@ -23,7 +23,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
           --include-metrics   check: include per-type metrics in the report
           --mutation-report FILE  import a Stryker mutation-testing-elements v1/v2 JSON report (advisory)
           --solid                 analyze: report observations for all supported SOLID principles
-          --solid-principle P     analyze: report one principle by initial
+          --solid-principle P     analyze: S, O, L, I or D; check: D enforces configured namespace boundaries
           --duplication           analyze: report C# code clones (incompatible with --type)
           --duplication-min-tokens N  minimum clone size (default: 50; requires --duplication)
           --top N             maximum entries per type/member hotspot list (default: 10)
