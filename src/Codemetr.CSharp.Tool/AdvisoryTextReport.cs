@@ -46,6 +46,8 @@ internal static class AdvisoryTextReport
             foreach (var row in rows)
             {
                 output.WriteLine($"  {row.Subject} [{row.Status}]: {row.Detail}");
+                if (row.InterfaceMembers is { } members) output.WriteLine($"    Interface members: {string.Join(", ", members)}");
+                foreach (var consumer in row.Consumers ?? []) output.WriteLine($"    {consumer.Type} uses {string.Join(", ", consumer.Members)}");
                 foreach (var site in row.Evidence) output.WriteLine($"    {site.File}:{site.Line} {site.Description}");
             }
         }
