@@ -278,10 +278,12 @@ Use `codemetr-csharp analyze --solid` to see all available principles or
 `--solid-principle S` for one section. JSON and text identify the subjects,
 scope and evidence for review. These opt-in observations have no combined score.
 
-**S** reports the existing state-based cohesion groups at the logical type's
-source location. Two or more groups invite review of the type's reasons to
-change. A call through an own instance field counts as use of that field.
-Types with insufficient instance state or methods are unavailable.
+**S** groups implemented instance methods that share an own explicit field or a
+declared auto-property, or call each other on the current instance. For example,
+two methods delegating through the same get-only auto-property share state. A
+computed getter, an inherited property and a property on another object do not
+establish this connection. The ordinary `cohesion` section retains its field-based
+definition. Multiple groups invite review of the type's reasons to change.
 
 **O** groups repeated switch statements and expressions over one enum, or over
 the same two or more directly matched runtime types. Sites in measurable
