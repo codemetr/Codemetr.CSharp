@@ -74,5 +74,5 @@ partial declarations. The default checks each declaration separately. Review
 the impact on existing debt before enabling this policy. See the
 [partial-type rules](measurement-definitions.md#whole-partial-types-and-guard-admission).
 
-The development version on `main` also accepts `dependencyBoundaries` for the
+Tool 0.5.0 also accepts `dependencyBoundaries` for the
 [explicit SOLID D gate](solid-observations.md#d--dependency-inversion).

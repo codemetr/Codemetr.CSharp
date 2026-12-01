@@ -262,7 +262,7 @@ even when it preserves the token sequences and clone groups.
 
 ## SOLID evidence scope
 
-The [SOLID observations on `main`](solid-observations.md) require a source checkout.
+[SOLID observations](solid-observations.md) are available in tool 0.5.0.
 
 S uses connected components of implemented instance methods. Two methods that
 use the same own field or explicitly declared instance auto-property are connected,
