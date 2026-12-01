@@ -281,3 +281,9 @@ scope and evidence for review. These opt-in observations have no combined score.
 **S** reports the existing state-based cohesion groups at the logical type's
 source location. Two or more groups invite review of the type's reasons to
 change. Types with insufficient instance state or methods are unavailable.
+
+**O** groups repeated switch statements and expressions over one enum, or over
+the same two or more directly matched runtime types. Sites in measurable
+context participate even when the report selects only one of them. A closed
+variant set can legitimately use repeated dispatch. Empty results mean no
+matching repetition was observed within that scope.

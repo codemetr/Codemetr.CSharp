@@ -21,7 +21,7 @@ internal static class CodemetrService
         var warnings = new List<string>();
         var selection = FileSelector.Select(root, request, config, warnings);
         // The configured context is always compiled, so coupling and inheritance do not depend on which files a run selects.
-        var all = CodeAnalyzer.Analyze(selection.Documents, SourceCollector.CollectContext(root, config.Context), request.Type, cancellationToken, config.Exclude);
+        var (all, solid) = SolidAnalysis.Analyze(selection.Documents, SourceCollector.CollectContext(root, config.Context), request.Type, config, request.Solid, cancellationToken);
         warnings.AddRange(all.Warnings);
         if (request.Type is not null && all.Types.Count == 0 && all.ParseErrors.Count == 0 && selection.Documents.Count > 0)
             throw new InvalidDataException($"No analysed type matches '{request.Type}'");
@@ -45,7 +45,7 @@ internal static class CodemetrService
             warnings.Add($"{comparison.Unverified.Count} recorded violation(s) could not be verified in this run (inactive #if code, or a deleted " +
                 "file in a file-list run); they stay in the baseline. A full run settles deleted files.");
         var report = ReportBuilder.Build(command, request, selection, all, comparison, written, warnings);
-        return report with { Mutation = mutation, Duplication = MeasureDuplication(root, request, selection, config, cancellationToken) };
+        return report with { Solid = solid, Mutation = mutation, Duplication = MeasureDuplication(root, request, selection, config, cancellationToken) };
     }
 
     static DuplicationResult? MeasureDuplication(string root, CodemetrRequest request, FileSelection selection,
