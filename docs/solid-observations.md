@@ -1,9 +1,8 @@
 # Review SOLID design evidence
 
-These features are available in the repository's development version on
-`main`. The published tool 0.4.1 provides [static metrics and dependency
-graphs](measurement-definitions.md). The commands below show the CLI syntax on
-`main`. In a .NET 10 source checkout, run `dotnet test` to exercise this behavior.
+Tool 0.5.0 adds opt-in SOLID observations. See the [quick start](../README.md#quick-start)
+for installation. The existing [static metrics and dependency graphs](measurement-definitions.md)
+are available alongside SOLID evidence.
 
 ## Choose a principle
 
@@ -103,8 +102,9 @@ shows how to interpret a review hint, a missed contract failure and an inconclus
 
 ## Bind observations to a build
 
-For project-bound results, use the [capture target](../scripts/capture-solid-project.proj)
-with a project you trust. It restores and builds the project, runs its compiler
+For project-bound results, take the [capture target](../scripts/capture-solid-project.proj)
+from the Codemetr.CSharp repository and use it with a project you trust. It
+restores and builds the project, runs its compiler
 and generators, and saves the compiler arguments and generated-source paths.
 It defaults to Release. Choose another configuration with `-p:Configuration=Debug`.
 For a multi-target project, pass a framework declared by the project, for example

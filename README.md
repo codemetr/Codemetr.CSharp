@@ -10,12 +10,13 @@ while preventing new or worsened violations.
 
 ## Quick start
 
-Install the [published .NET tool](https://www.nuget.org/packages/Codemetr.CSharp.Tool/0.4.1)
+Install the [published .NET tool](https://www.nuget.org/packages/Codemetr.CSharp.Tool/0.5.0)
 with the .NET 10 SDK. Run the commands from the root of the code you want to measure.
 
 ```bash
-dotnet tool install --global Codemetr.CSharp.Tool --version 0.4.1
+dotnet tool install --global Codemetr.CSharp.Tool --version 0.5.0
 codemetr-csharp analyze --format text
+codemetr-csharp analyze --solid --format text
 codemetr-csharp check
 ```
 
@@ -30,7 +31,7 @@ input or tool error.
 - [Run a CI gate and maintain a baseline](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/quality-gate.md) for gradual adoption and checking changed files.
 - [Measurement definitions](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/measurement-definitions.md) for formulas, supported syntax and analysis limits.
 - [Runnable examples](https://github.com/codemetr/Codemetr.CSharp/blob/main/examples/README.md) for whole partial types, member size and duplication.
-- [Review SOLID design evidence](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/solid-observations.md) for source and project observations available on `main`.
+- [Review SOLID design evidence](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/solid-observations.md) for opt-in source and project observations.
 - [Use the analysis library](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/library.md) for direct C# calls.
 
 [Changelog](https://github.com/codemetr/Codemetr.CSharp/blob/main/CHANGELOG.md) · [MIT license](https://github.com/codemetr/Codemetr.CSharp/blob/main/LICENSE)

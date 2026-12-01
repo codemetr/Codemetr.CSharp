@@ -27,5 +27,5 @@ var violations = config.AggregatePartialTypes
 violations before comparison against any baseline. Check `result.ParseErrors`
 before using the metrics as a quality gate.
 
-For clone detection and the newer SOLID library entry points on `main`, see the
+For clone detection and the SOLID library entry points, see the
 [measurement reference](measurement-definitions.md).

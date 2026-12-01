@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 - 2026-12-01
+
+- Add opt-in SOLID observations for responsibility, repeated variant dispatch,
+  substitution, interface usage and configured dependency boundaries.
+- Report evidence with source locations and binding scope. Accept evaluated
+  compiler captures for project-aware analysis.
+- Enforce an explicitly configured namespace boundary with
+  `check --solid-principle D`. Report incomplete boundary checks as inconclusive.
+- Document the detector limits and calibrate findings against real C# projects.
+
 ## 0.4.1 - 2026-11-30
 
 - Share baseline scope construction and graph traversal across the existing metrics.
