@@ -293,3 +293,10 @@ body consists of a direct throw of a newly created `System.NotSupportedException
 Each row names the inherited contract and the implementation location. Check
 whether that contract permits the exception. Conditional behavior, indirect
 throws and general behavioral substitutability require separate evidence.
+
+**I** reports a source interface's public instance operations, each observed
+consuming type and the members it uses. Two consumers using disjoint sets
+prompt a review. For generic interfaces, members use their declaration
+signatures. Inherited members belong to their declaring interface. The matrix
+covers statically bound uses in measurable context. Calls through concrete
+types, dynamic dispatch and clients outside the context are unknown.
