@@ -22,6 +22,8 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
           --format json|text  output format (default: json)
           --include-metrics   check: include per-type metrics in the report
           --mutation-report FILE  import a Stryker mutation-testing-elements v1/v2 JSON report (advisory)
+          --solid                 analyze: report observations for all supported SOLID principles
+          --solid-principle P     analyze: report one principle by initial
           --duplication           analyze: report C# code clones (incompatible with --type)
           --duplication-min-tokens N  minimum clone size (default: 50; requires --duplication)
           --top N             maximum entries per type/member hotspot list (default: 10)
@@ -40,6 +42,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         var format = Json;
         var includeMetrics = false;
         var duplication = false;
+        string? solid = null;
         int? minimumTokens = null;
         var top = CodemetrService.DefaultTop;
         var paths = new List<string>();
@@ -57,6 +60,8 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
                 case "--mutation-report": mutation = Value(); break;
                 case "--baseline": baseline = Value(); break;
                 case "--include-metrics": includeMetrics = true; break;
+                case "--solid": solid = SolidSelection.All(command); break;
+                case "--solid-principle": solid = SolidSelection.Parse(command, Value()); break;
                 case "--duplication": duplication = true; break;
                 case "--duplication-min-tokens": minimumTokens = ParseMinimumTokens(Value()); break;
                 case "--format":
@@ -81,7 +86,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         return new CliOptions(command, new CodemetrRequest
         {
             Root = root, Paths = paths, ListedFiles = listed, HasFileList = hasFileList, Type = type, ConfigPath = config, BaselinePath = baseline,
-            IncludeMetrics = includeMetrics, Top = top, MutationReport = mutation,
+            Solid = solid, IncludeMetrics = includeMetrics, Top = top, MutationReport = mutation,
             DuplicationMinimumTokens = DuplicationMinimum(command, type, duplication, minimumTokens),
         }, format);
     }
