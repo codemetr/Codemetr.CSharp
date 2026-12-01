@@ -23,6 +23,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
           --include-metrics   check: include per-type metrics in the report
           --mutation-report FILE  import a Stryker mutation-testing-elements v1/v2 JSON report (advisory)
           --solid                 analyze: report observations for all supported SOLID principles
+          --dispatch-context FILE  bind O using evaluated MSBuild CscCommandLineArgs JSON (repeatable)
           --solid-principle P     analyze: S, O, L, I or D; check: D enforces configured namespace boundaries
           --duplication           analyze: report C# code clones (incompatible with --type)
           --duplication-min-tokens N  minimum clone size (default: 50; requires --duplication)
@@ -45,6 +46,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         string? solid = null;
         int? minimumTokens = null;
         var top = CodemetrService.DefaultTop;
+        var dispatchContexts = new List<string>();
         var paths = new List<string>();
         var listed = new List<string>();
         var hasFileList = false;
@@ -60,6 +62,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
                 case "--mutation-report": mutation = Value(); break;
                 case "--baseline": baseline = Value(); break;
                 case "--include-metrics": includeMetrics = true; break;
+                case "--dispatch-context": dispatchContexts.Add(Value()); break;
                 case "--solid": solid = SolidSelection.All(command); break;
                 case "--solid-principle": solid = SolidSelection.Parse(command, Value()); break;
                 case "--duplication": duplication = true; break;
@@ -68,9 +71,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
                     format = Value();
                     if (format is not (Json or Text)) throw new ArgumentException("--format must be json or text");
                     break;
-                case "--top":
-                    if (!int.TryParse(Value(), out top) || top < 0) throw new ArgumentException("--top must be a non-negative integer");
-                    break;
+                case "--top": top = ParseTop(Value()); break;
                 case "--files-from":
                     var source = Value();
                     hasFileList = true;
@@ -86,10 +87,13 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         return new CliOptions(command, new CodemetrRequest
         {
             Root = root, Paths = paths, ListedFiles = listed, HasFileList = hasFileList, Type = type, ConfigPath = config, BaselinePath = baseline,
-            Solid = solid, IncludeMetrics = includeMetrics, Top = top, MutationReport = mutation,
+            DispatchContexts = SolidSelection.Contexts(solid, dispatchContexts), Solid = solid, IncludeMetrics = includeMetrics, Top = top, MutationReport = mutation,
             DuplicationMinimumTokens = DuplicationMinimum(command, type, duplication, minimumTokens),
         }, format);
     }
+
+    static int ParseTop(string text) => int.TryParse(text, out var count) && count >= 0
+        ? count : throw new ArgumentException("--top must be a non-negative integer");
 
     static int ParseMinimumTokens(string text) => int.TryParse(text, out var count) && count > 0
         ? count : throw new ArgumentException("--duplication-min-tokens must be a positive integer");

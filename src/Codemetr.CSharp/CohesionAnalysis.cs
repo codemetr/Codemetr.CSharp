@@ -68,7 +68,7 @@ internal static class CohesionAnalysis
     static IMethodSymbol MethodIdentity(IMethodSymbol method) => method.PartialDefinitionPart ?? method;
 
     static bool IsThisField(SimpleNameSyntax name, SemanticModel model) =>
-        model.GetOperation(name.Parent is MemberAccessExpressionSyntax access ? access : name) is
+        model.GetOperation(name.Parent is MemberAccessExpressionSyntax access && access.Name == name ? access : name) is
             IFieldReferenceOperation { Instance: IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } };
 
     static bool IsThisCall(SimpleNameSyntax name, SemanticModel model)

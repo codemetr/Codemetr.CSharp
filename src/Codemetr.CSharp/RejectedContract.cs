@@ -15,11 +15,15 @@ internal static class RejectedContract
                 var value = ThrownValue(node);
                 if (value is null || !IsUnsupported(declaration.Model, value)) continue;
                 if (Operation(declaration.Model, node) is not { } method) continue;
-                var evidence = Contracts(method).Select(symbol => (symbol.AssociatedSymbol ?? symbol).ToDisplayString())
-                    .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
-                    .Select(name => SolidDeclaration.Evidence(value, name)).ToArray();
-                if (evidence.Length > 0) rows.Add(new(method.ToDisplayString(), "review",
-                    "Always throws System.NotSupportedException; check the stated behavioral contract", evidence));
+                var contracts = Contracts(method).ToArray();
+                var isDefault = contracts.Length == 0 && method.IsVirtual && !method.IsStatic && !method.IsSealed;
+                if (contracts.Length == 0 && !isDefault) continue;
+                var evidence = (isDefault ? new[] { method } : contracts)
+                    .Select(symbol => (symbol.AssociatedSymbol ?? symbol).ToDisplayString()).Distinct(StringComparer.Ordinal)
+                    .Order(StringComparer.Ordinal).Select(name => SolidDeclaration.Evidence(value, name)).ToArray();
+                var detail = isDefault ? "Inheritable default always throws System.NotSupportedException; check the stated behavioral contract"
+                    : "Always throws System.NotSupportedException; check the stated behavioral contract";
+                rows.Add(new(method.ToDisplayString(), "review", detail, evidence));
             }
         }
         return rows;

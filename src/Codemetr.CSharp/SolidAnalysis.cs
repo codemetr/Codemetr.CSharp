@@ -12,6 +12,12 @@ public static class SolidAnalysis
     public static (AnalysisResult Metrics, IReadOnlyDictionary<string, IReadOnlyList<SolidObservation>>? Solid) Analyze(
         IReadOnlyList<SourceDocument> documents, IReadOnlyList<SourceDocument> context, string? typeQuery,
         CodemetrConfig config, string? principles, CancellationToken cancellationToken = default)
+        => Analyze(documents, context, typeQuery, config, principles, null, cancellationToken);
+
+    /// <summary>Optionally measure O in compiler project contexts. Syntax tree paths must use the same report paths as documents.</summary>
+    public static (AnalysisResult Metrics, IReadOnlyDictionary<string, IReadOnlyList<SolidObservation>>? Solid) Analyze(
+        IReadOnlyList<SourceDocument> documents, IReadOnlyList<SourceDocument> context, string? typeQuery,
+        CodemetrConfig config, string? principles, IEnumerable<CSharpCompilation>? dispatchProjects, CancellationToken cancellationToken)
     {
         if (principles is null) return (CodeAnalyzer.Analyze(documents, context, typeQuery, cancellationToken, config.Exclude), null);
         if (principles.Length == 0 || principles.Any(letter => !Principles.Contains(letter)))
@@ -22,7 +28,8 @@ public static class SolidAnalysis
             if (principles.Contains('S')) observations.Add("s", Responsibility(result));
             if (principles == "S") return;
             var declarations = SolidDeclaration.Collect(compilation, result, config.Exclude, cancellationToken);
-            if (principles.Contains('O')) observations.Add("o", VariantDispatch.Measure(declarations));
+            if (principles.Contains('O')) observations.Add("o", dispatchProjects is null ? VariantDispatch.Measure(declarations, cancellationToken)
+                : ProjectDispatch.Measure(dispatchProjects, documents, typeQuery, config.Exclude, result, cancellationToken));
             if (principles.Contains('L')) observations.Add("l", RejectedContract.Measure(declarations));
             if (principles.Contains('I')) observations.Add("i", InterfaceUsage.Measure(declarations));
             if (principles.Contains('D')) observations.Add("d", DependencyDirection.Measure(declarations, result, config.DependencyBoundaries));

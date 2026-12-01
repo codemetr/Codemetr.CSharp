@@ -21,9 +21,11 @@ internal static class CodemetrService
         var warnings = new List<string>();
         var selection = FileSelector.Select(root, request, config, warnings);
         // The configured context is always compiled, so coupling and inheritance do not depend on which files a run selects.
-        var (all, solid) = SolidAnalysis.Analyze(selection.Documents, SourceCollector.CollectContext(root, config.Context), request.Type, config, request.Solid, cancellationToken);
+        var (all, solid) = SolidAnalysis.Analyze(selection.Documents, SourceCollector.CollectContext(root, config.Context), request.Type, config, request.Solid, CompilerContext.ReadAll(root, request.DispatchContexts, cancellationToken), cancellationToken);
         warnings.AddRange(all.Warnings);
-        if (request.Type is not null && all.Types.Count == 0 && all.ParseErrors.Count == 0 && selection.Documents.Count > 0)
+        if (request.DispatchContexts.Count > 0)
+            warnings.Add("O scope: compiler inputs from " + string.Join(", ", request.DispatchContexts) + "; other sections use the source context.");
+        if (request.DispatchContexts.Count == 0 && request.Type is not null && all.Types.Count == 0 && all.ParseErrors.Count == 0 && selection.Documents.Count > 0)
             throw new InvalidDataException($"No analysed type matches '{request.Type}'");
         var violations = config.AggregatePartialTypes ? GuardEvaluator.EvaluateWhole(all.WholeTypes, config) : GuardEvaluator.Evaluate(all.Types, config);
         var scope = BaselineScopeFactory.Create(root, request, selection, all, config);

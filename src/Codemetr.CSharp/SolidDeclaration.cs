@@ -17,6 +17,15 @@ internal sealed record SolidDeclaration(BaseTypeDeclarationSyntax Syntax, INamed
         var selected = result.WholeTypes.SelectMany(type => type.Declarations).Where(site => site.Measured)
             .Select(site => (site.File, site.StartOffset)).ToHashSet();
         if (selected.Count == 0) return [];
+        return Collect(compilation, excluded, token).Select(item => item with
+        {
+            Selected = selected.Contains((item.Syntax.SyntaxTree.FilePath, item.Syntax.SpanStart))
+        }).ToArray();
+    }
+
+    internal static IReadOnlyList<SolidDeclaration> Collect(CSharpCompilation compilation,
+        IReadOnlyCollection<string> excluded, CancellationToken token)
+    {
         var declarations = new List<SolidDeclaration>();
         foreach (var tree in compilation.SyntaxTrees.OrderBy(tree => tree.FilePath, StringComparer.Ordinal))
         {
@@ -26,7 +35,7 @@ internal sealed record SolidDeclaration(BaseTypeDeclarationSyntax Syntax, INamed
             var model = compilation.GetSemanticModel(tree);
             foreach (var syntax in tree.GetRoot(token).DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
                 if (syntax is not ExtensionBlockDeclarationSyntax && model.GetDeclaredSymbol(syntax, token) is { } symbol)
-                    declarations.Add(new(syntax, symbol, model, selected.Contains((tree.FilePath, syntax.SpanStart))));
+                    declarations.Add(new(syntax, symbol, model, false));
         }
         return declarations;
     }
