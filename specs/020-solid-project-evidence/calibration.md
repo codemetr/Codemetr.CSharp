@@ -43,3 +43,5 @@ The machine-readable supplement records source commits, source-file digests, rev
 - **cover-project** covered 47 of 47 selected files across 2 captures, with 0 compiler errors and 1 unmeasured partial files.
 
 All four D probes selected one file under their stated namespace policy. The scope class and complexity cases were assessed on the frozen analyzer revision. The test fixture used to interpret L3 and the protocol definition used to interpret O1 were read from the pinned source outside the reported C# types. Generated partial files, external consumers and unselected configurations can affect whole-project conclusions. The cases were purposefully selected, some share an interface or implementation, and judgments cover only the named roles. These counts do not estimate project-wide precision, recall or an overall SOLID score.
+
+A separate [Serilog and Polly calibration](../../docs/github-solid-calibration.md) examines ten preselected cases and supplementary controls, including a behavioral regression tested before and after its fix.
