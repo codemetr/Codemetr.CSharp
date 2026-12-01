@@ -287,3 +287,9 @@ the same two or more directly matched runtime types. Sites in measurable
 context participate even when the report selects only one of them. A closed
 variant set can legitimately use repeated dispatch. Empty results mean no
 matching repetition was observed within that scope.
+
+**L** lists overrides and interface implementations whose method or accessor
+body consists of a direct throw of a newly created `System.NotSupportedException`.
+Each row names the inherited contract and the implementation location. Check
+whether that contract permits the exception. Conditional behavior, indirect
+throws and general behavioral substitutability require separate evidence.

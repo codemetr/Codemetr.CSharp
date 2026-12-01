@@ -6,7 +6,7 @@ namespace Codemetr.CSharp;
 public static class SolidAnalysis
 {
     /// <summary>Currently supported principle selectors.</summary>
-    public const string Principles = "SO";
+    public const string Principles = "SOL";
 
     /// <summary>Measures selected types and requested principles against a single compilation.</summary>
     public static (AnalysisResult Metrics, IReadOnlyDictionary<string, IReadOnlyList<SolidObservation>>? Solid) Analyze(
@@ -18,11 +18,10 @@ public static class SolidAnalysis
         void Observe(CSharpCompilation compilation, AnalysisResult result)
         {
             if (principles.Contains('S')) observations.Add("s", Responsibility(result));
-            if (principles.Contains('O'))
-            {
-                var declarations = SolidDeclaration.Collect(compilation, result, config.Exclude, cancellationToken);
-                observations.Add("o", VariantDispatch.Measure(declarations));
-            }
+            if (principles == "S") return;
+            var declarations = SolidDeclaration.Collect(compilation, result, config.Exclude, cancellationToken);
+            if (principles.Contains('O')) observations.Add("o", VariantDispatch.Measure(declarations));
+            if (principles.Contains('L')) observations.Add("l", RejectedContract.Measure(declarations));
         }
         var metrics = CodeAnalyzer.AnalyzeCore(documents, context, typeQuery, cancellationToken, config.Exclude, Observe);
         return (metrics, observations);
