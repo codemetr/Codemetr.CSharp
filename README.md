@@ -300,3 +300,28 @@ prompt a review. For generic interfaces, members use their declaration
 signatures. Inherited members belong to their declaring interface. The matrix
 covers statically bound uses in measurable context. Calls through concrete
 types, dynamic dispatch and clients outside the context are unknown.
+
+**D** checks configured source dependencies. In `codemetr.json`, declare the
+source namespace and a namespace it must not reference. Each name also covers
+its dotted descendants.
+
+```json
+{
+  "dependencyBoundaries": [
+    { "fromNamespace": "App.Domain", "forbiddenNamespace": "App.Infrastructure" }
+  ]
+}
+```
+
+`codemetr-csharp analyze --solid-principle D` reports the source type, target
+and physical location for bound type names and member references in selected
+named types, including measurable partial parts. It uses Codemetr's source
+compilation and receiver-based coupling semantics. Runtime wiring, reflection
+and implicit compiler-generated calls are outside this measurement.
+
+To enforce the declared boundaries, use `codemetr-csharp check --solid-principle D`.
+This retains the ordinary guard checks and also fails with exit 1 for a forbidden
+reference. An unavailable boundary configuration, a compilation error, inactive
+source in context, or an unmeasured selected partial declaration makes the
+explicit gate inconclusive (exit 2). The JSON `solid.d` section holds the
+boundary verdicts. The ordinary baseline still covers its original metric rules.
