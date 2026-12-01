@@ -23,5 +23,6 @@ internal sealed record CodemetrReport(
 {
     public IReadOnlyList<MemberHotspot> MemberHotspots { get; init; } = [];
     public IReadOnlyDictionary<string, IReadOnlyList<SolidObservation>>? Solid { get; init; }
+    public IReadOnlyDictionary<string, SolidCoverage>? SolidCoverage { get; init; }
     public DuplicationResult? Duplication { get; init; }
 }

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -8,13 +9,24 @@ namespace Codemetr.CSharp.Tool;
 /// <summary>Read evaluated compiler inputs without executing build targets, analyzers or generators.</summary>
 internal static class CompilerContext
 {
-    public static IEnumerable<CSharpCompilation>? ReadAll(string root, IReadOnlyList<string> files, CancellationToken token) =>
-        files.Count == 0 ? null : files.Select(path => Path.GetFullPath(path, root)).Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal).Select(file => Read(root, file, token));
+    public static IEnumerable<SolidProjectInput>? ReadInputs(string root, IReadOnlyList<string> files, CancellationToken token) =>
+        files.Count == 0 ? null : DistinctInputs(root, files, token);
 
-    static CSharpCompilation Read(string root, string file, CancellationToken token)
+    static IEnumerable<SolidProjectInput> DistinctInputs(string root, IReadOnlyList<string> files, CancellationToken token)
     {
-        using var stream = File.OpenRead(file);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in files.Select(path => Path.GetFullPath(path, root)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        {
+            token.ThrowIfCancellationRequested();
+            using var stream = File.OpenRead(file);
+            if (!seen.Add(Convert.ToHexString(SHA256.HashData(stream)))) continue;
+            stream.Position = 0;
+            yield return new(CodemetrService.Relative(root, file), Read(root, file, stream, token));
+        }
+    }
+
+    static CSharpCompilation Read(string root, string file, Stream stream, CancellationToken token)
+    {
         using var doc = JsonDocument.Parse(stream);
         var properties = doc.RootElement.GetProperty("Properties");
         var directory = properties.GetProperty("MSBuildProjectDirectory").GetString();

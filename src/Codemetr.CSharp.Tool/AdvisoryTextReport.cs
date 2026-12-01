@@ -30,7 +30,7 @@ internal static class AdvisoryTextReport
         foreach (var cohesion in report.Cohesion ?? [])
             if (cohesion.Applicable && cohesion.Groups.Count > 1)
                 output.WriteLine($"Cohesion {cohesion.Type}: {cohesion.Groups.Count} disconnected instance-method groups (advisory)");
-        if (report.Solid is { } solid) WriteSolid(solid, output);
+        if (report.Solid is { } solid) WriteSolid(solid, report.SolidCoverage, output);
         if (report.Duplication is { } duplication)
             WriteDuplication(duplication, output);
         if (report.Mutation is { } mutation)
@@ -38,19 +38,34 @@ internal static class AdvisoryTextReport
                 + $"detected {mutation.Detected}, undetected {mutation.Undetected}, excluded/pending {mutation.Excluded}; SHA256 {mutation.Sha256}; {mutation.Scope}");
     }
 
-    static void WriteSolid(IReadOnlyDictionary<string, IReadOnlyList<SolidObservation>> solid, TextWriter output)
+    static void WriteSolid(IReadOnlyDictionary<string, IReadOnlyList<SolidObservation>> solid,
+        IReadOnlyDictionary<string, SolidCoverage>? coverage, TextWriter output)
     {
         foreach (var (principle, rows) in solid)
         {
             output.WriteLine($"SOLID {principle.ToUpperInvariant()}: {rows.Count} observation(s)");
+            if (coverage?.TryGetValue(principle, out var scope) == true)
+                WriteScope(scope, output);
             foreach (var row in rows)
             {
                 output.WriteLine($"  {row.Subject} [{row.Status}]: {row.Detail}");
                 if (row.InterfaceMembers is { } members) output.WriteLine($"    Interface members: {string.Join(", ", members)}");
-                foreach (var consumer in row.Consumers ?? []) output.WriteLine($"    {consumer.Type} uses {string.Join(", ", consumer.Members)}");
+                foreach (var consumer in row.Consumers ?? []) output.WriteLine($"    {consumer.Type} uses {string.Join(", ", consumer.Operations ?? consumer.Members)}");
                 foreach (var site in row.Evidence) output.WriteLine($"    {site.File}:{site.Line} {site.Description}");
             }
         }
+    }
+
+    static void WriteScope(SolidCoverage scope, TextWriter output)
+    {
+        output.WriteLine($"  Context: {scope.Context}; {scope.CoveredFiles}/{scope.SelectedFiles} files, {scope.CoveredTypes} covered types, "
+            + $"{scope.CompilationErrors} compiler errors, {scope.ReviewObservations} review, {scope.ViolationObservations} violation, {scope.UnavailableObservations} unavailable.");
+        foreach (var input in scope.Inputs) output.WriteLine($"    Capture: {input}");
+        foreach (var file in scope.UncoveredFiles) output.WriteLine($"    Uncovered: {file}");
+        foreach (var file in scope.UnmeasuredPartialFiles) output.WriteLine($"    Unmeasured partial: {file}");
+        foreach (var file in scope.UnparsedFiles) output.WriteLine($"    Unparsed: {file}");
+        foreach (var file in scope.InactiveFiles) output.WriteLine($"    Inactive source: {file}");
+        foreach (var limit in scope.Limits) output.WriteLine($"    {limit}");
     }
 
     static void WriteDuplication(DuplicationResult result, TextWriter output)

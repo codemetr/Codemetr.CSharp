@@ -276,16 +276,22 @@ MIT
 
 Use `codemetr-csharp analyze --solid` to see all available principles or
 `--solid-principle S` for one section. JSON and text identify the subjects,
-scope and evidence for review. These opt-in observations have no combined score.
+scope and evidence for review. For a dashboard, read each principle's rows in
+`solid` and its scope in `solidCoverage`. Each scope records compiler errors,
+covered and selected files and types, incomplete inputs, and counts of review,
+violation and unavailable rows. `bindingComplete` describes binding within the
+supplied inputs. The top-level `passed` field in an analysis report describes
+the ordinary metric guard. A successful analysis can contain design review hints.
 
 **S** groups implemented instance methods that share an own explicit field or a
-declared auto-property, or call each other on the current instance. For example,
+declared auto-property, use the same captured class or struct primary-constructor
+parameter, or call each other on the current instance. For example,
 two methods delegating through the same get-only auto-property share state. A
 computed getter, an inherited property and a property on another object do not
 establish this connection. The ordinary `cohesion` section retains its field-based
 definition. Multiple groups invite review of the type's reasons to change.
 
-**O** groups repeated switch statements and expressions over one enum, or over
+**O** groups repeated switch statements and expressions over one enum (including its nullable form), or over
 the same two or more directly matched runtime types. Sites in measurable
 context participate even when the report selects only one of them. A closed
 variant set can legitimately use repeated dispatch. Empty results mean no
@@ -294,36 +300,49 @@ selected sites with unresolved inputs or case labels. A source-only run can
 still bind a valid name to a different project’s type when projects share a
 namespace or import. For decisions about those sites, use project inputs.
 
-To bind O in a built SDK project, capture its compiler arguments for the same
-configuration and target framework. Run this from the checkout being measured.
-For a multi-target project, pass the same `-p:TargetFramework=...` to both commands.
+For project-bound results, run the capture target from this repository with the trusted
+project's .NET SDK. It builds the chosen configuration, runs its compiler and generators,
+and writes the arguments and generated-source paths for Codemetr. For a multi-target
+project, choose one target framework with `-p:CaptureFramework=net10.0`.
+Run the commands from the checkout being measured so its SDK selection applies.
 
 ```bash
-dotnet build src/App/App.csproj -c Release
-dotnet msbuild src/App/App.csproj -nologo -t:Compile -p:Configuration=Release \
-  -p:ProvideCommandLineArgs=true -p:SkipCompilerExecution=true \
-  -p:BuildProjectReferences=false -p:NonExistentFile=__codemetr_capture__ \
-  -getProperty:MSBuildProjectDirectory,AssemblyName -getItem:CscCommandLineArgs > app.json
-codemetr-csharp analyze --root . --solid-principle O --dispatch-context app.json
+dotnet msbuild /path/to/Codemetr.CSharp/scripts/capture-solid-project.proj \
+  "-p:CaptureProject=$PWD/src/App/App.csproj" "-p:CaptureOutput=$PWD/app.json"
+codemetr-csharp analyze src/App --root . --solid --project-context app.json
 ```
 
-Repeat `--dispatch-context` for each participating project. O covers only the
-supplied compilations and groups sites by assembly-qualified variant identity.
-Keep the source files, generated files on disk and reference assemblies at the
-captured paths. Recapture after a build or input change. Codemetr reads the
-compiler inputs directly. Source produced only in memory by generators may be
-unresolved. Other sections and the top-level completeness counts use the ordinary
-source context.
+Repeat `--project-context` for the projects that should participate. For example,
+capturing both a library and the CLI that uses it lets I connect interface members
+to their callers. Use one consistent target framework and configuration per
+assembly. If distinct captures share an assembly identity, O, L and I report each
+capture separately and identify the ambiguous assemblies in
+`solidCoverage.<principle>.unjoinedAssemblyIdentities`.
+The legacy `--dispatch-context` option supplies compiler inputs solely to O.
+Choose one capture option per run. Ordinary metrics and top-level completeness
+describe the source compilation.
+Pass the physical path of a linked source file to select it outside the analysis root.
+
+Keep the checkout, references and generated files in the project's intermediate
+output directory available until analysis finishes. Recapture after a build or
+input change. The CLI can also read existing MSBuild JSON captures containing
+`MSBuildProjectDirectory`, `AssemblyName` and `CscCommandLineArgs`. Such captures
+can omit sources produced in memory by generators.
 
 **L** lists overrides, interface implementations and inheritable defaults whose method or accessor
 body consists of a direct throw of a newly created `System.NotSupportedException`.
+When a subtype first takes on an interface through an inherited nonvirtual method,
+the report links that binding to the rejecting source body when available.
 Each row identifies the contract or default and the throw location. Check
 whether that contract permits the exception. Conditional behavior, indirect
 throws and general behavioral substitutability require separate evidence.
 
 **I** reports a source interface's public instance operations, each observed
-consuming type and the members it uses. Two consumers using disjoint sets
-prompt a review. For generic interfaces, members use their declaration
+consuming type and the members it uses. Each client's `operations` distinguishes
+property reads and writes. Two clients prompt review when their operations are
+disjoint or when each uses at least one operation the other does not. The row
+identifies the pair and the reason. A shared lifecycle or visitor contract can
+explain the difference. For generic interfaces, members use their declaration
 signatures. Inherited members belong to their declaring interface. The matrix
 covers statically bound uses in measurable context. Calls through concrete
 types, dynamic dispatch and clients outside the context are unknown.
@@ -342,13 +361,19 @@ its dotted descendants.
 
 `codemetr-csharp analyze --solid-principle D` reports the source type, target
 and physical location for bound type names and member references in selected
-named types, including measurable partial parts. It uses Codemetr's source
-compilation and receiver-based coupling semantics. Runtime wiring, reflection
+named types, including delegate signatures and measurable partial parts.
+The checker resolves target-typed constructors and built-in type keywords.
+It uses receiver-based coupling in the selected binding context. Runtime wiring, reflection
 and implicit compiler-generated calls are outside this measurement.
 
 To enforce the declared boundaries, use `codemetr-csharp check --solid-principle D`.
 This retains the ordinary guard checks and also fails with exit 1 for a forbidden
 reference. An unavailable boundary configuration, a compilation error, inactive
 source in context, or an unmeasured selected partial declaration makes the
-explicit gate inconclusive (exit 2). The JSON `solid.d` section holds the
+explicit source gate inconclusive (exit 2). A whole-root check with a configured
+source namespace matching zero measured types also returns exit 2. A file or
+type selection outside that namespace can pass. Use `--project-context` with
+`check --solid-principle D` for the captured build configuration. Uncovered
+selected files or incomplete compiler input then yield exit 2, including when a
+known violation also appears in the report. The JSON `solid.d` section holds the
 boundary verdicts. The ordinary baseline still covers its original metric rules.

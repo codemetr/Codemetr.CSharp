@@ -29,6 +29,13 @@ internal static class SolidSelection
         return contexts;
     }
 
+    public static IReadOnlyList<string> Projects(string? solid, List<string> projects, List<string> dispatch)
+    {
+        if (projects.Count > 0 && (solid is null || dispatch.Count > 0))
+            throw new ArgumentException("--project-context requires SOLID analysis and cannot be combined with --dispatch-context");
+        return projects;
+    }
+
     public static string All(string command) => command == CodemetrService.Analyze ? SolidAnalysis.Principles
         : throw new ArgumentException("SOLID observations require analyze");
 }

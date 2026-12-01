@@ -23,6 +23,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
           --include-metrics   check: include per-type metrics in the report
           --mutation-report FILE  import a Stryker mutation-testing-elements v1/v2 JSON report (advisory)
           --solid                 analyze: report observations for all supported SOLID principles
+          --project-context FILE   bind all requested SOLID principles using evaluated compiler inputs (repeatable)
           --dispatch-context FILE  bind O using evaluated MSBuild CscCommandLineArgs JSON (repeatable)
           --solid-principle P     analyze: S, O, L, I or D; check: D enforces configured namespace boundaries
           --duplication           analyze: report C# code clones (incompatible with --type)
@@ -47,6 +48,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         int? minimumTokens = null;
         var top = CodemetrService.DefaultTop;
         var dispatchContexts = new List<string>();
+        var projectContexts = new List<string>();
         var paths = new List<string>();
         var listed = new List<string>();
         var hasFileList = false;
@@ -62,6 +64,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
                 case "--mutation-report": mutation = Value(); break;
                 case "--baseline": baseline = Value(); break;
                 case "--include-metrics": includeMetrics = true; break;
+                case "--project-context": projectContexts.Add(Value()); break;
                 case "--dispatch-context": dispatchContexts.Add(Value()); break;
                 case "--solid": solid = SolidSelection.All(command); break;
                 case "--solid-principle": solid = SolidSelection.Parse(command, Value()); break;
@@ -87,7 +90,8 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         return new CliOptions(command, new CodemetrRequest
         {
             Root = root, Paths = paths, ListedFiles = listed, HasFileList = hasFileList, Type = type, ConfigPath = config, BaselinePath = baseline,
-            DispatchContexts = SolidSelection.Contexts(solid, dispatchContexts), Solid = solid, IncludeMetrics = includeMetrics, Top = top, MutationReport = mutation,
+            DispatchContexts = SolidSelection.Contexts(solid, dispatchContexts),
+            ProjectContexts = SolidSelection.Projects(solid, projectContexts, dispatchContexts), Solid = solid, IncludeMetrics = includeMetrics, Top = top, MutationReport = mutation,
             DuplicationMinimumTokens = DuplicationMinimum(command, type, duplication, minimumTokens),
         }, format);
     }
