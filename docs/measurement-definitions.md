@@ -245,7 +245,16 @@ even when it preserves the token sequences and clone groups.
 ## SOLID evidence scope
 
 S uses connected components of implemented instance methods. Two methods that
-use the same own field are connected, including calls made through that field.
+use the same own field or explicitly declared instance auto-property are connected,
+including calls made through that member. Only properties from measurable parts
+with bodyless accessors and concrete instance storage qualify. Synthesized
+positional record properties, custom accessors and static or inherited properties
+are outside this measurement. The ordinary `cohesion` report measures explicit
+fields and direct instance calls as before. Library callers use
+`SolidAnalysis.Analyze` with the S selector for the source-based measurement.
+`SolidAnalysis.Responsibility(AnalysisResult)` summarizes the cohesion groups
+already present in the supplied result.
+
 O checks diagnostics on switch inputs and case patterns independently of arm
 results. A selected unresolved site receives unavailable status. With evaluated
 project inputs, each physical switch counts once per variant group, even if a

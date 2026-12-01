@@ -8,22 +8,42 @@ namespace Codemetr.CSharp;
 /// <summary>State-based cohesion over available measurable parts, using exact symbols and this-receivers.</summary>
 internal static class CohesionAnalysis
 {
-    public static IReadOnlyList<CohesionMetrics> Measure(CSharpCompilation compilation, IReadOnlyList<TypeMetrics> types)
+    public static IReadOnlyList<CohesionMetrics> Measure(CSharpCompilation compilation, IReadOnlyList<TypeMetrics> types,
+        IReadOnlyList<CohesionMetrics>? fieldBased = null)
     {
+        var trees = compilation.SyntaxTrees.ToLookup(tree => tree.FilePath, StringComparer.Ordinal);
         var result = new List<CohesionMetrics>();
-        foreach (var type in types)
+        for (var index = 0; index < types.Count; index++)
         {
-            var locations = type.Declarations.Where(site => site.Measured).ToArray();
-            var declarations = compilation.SyntaxTrees.Where(tree => locations.Any(site => site.File == tree.FilePath))
-                .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
-                .Where(node => locations.Any(site => site.File == node.SyntaxTree.FilePath && site.StartOffset == node.SpanStart))
-                .ToArray();
-            result.Add(MeasureType(compilation, type, declarations));
+            var type = types[index];
+            var locations = type.Declarations.Where(site => site.Measured).ToLookup(site => site.File, site => site.StartOffset);
+            var declarations = locations.SelectMany(file => trees[file.Key].SelectMany(tree =>
+                tree.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>().Where(node => file.Contains(node.SpanStart)))).ToArray();
+            var properties = fieldBased is null ? [] : StoredProperties(compilation, declarations).ToArray();
+            result.Add(fieldBased is not null && properties.Length == 0 ? fieldBased[index]
+                : MeasureType(compilation, type, declarations, properties));
         }
         return result;
     }
 
-    static CohesionMetrics MeasureType(CSharpCompilation compilation, TypeMetrics type, TypeDeclarationSyntax[] declarations)
+    static IEnumerable<IPropertySymbol> StoredProperties(CSharpCompilation compilation, TypeDeclarationSyntax[] declarations)
+    {
+        foreach (var declaration in declarations)
+        {
+            var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+            foreach (var property in declaration.Members.OfType<PropertyDeclarationSyntax>())
+            {
+                if (property.AccessorList is not { } list || list.Accessors.Any(a => a.Body is not null || a.ExpressionBody is not null))
+                    continue;
+                if (model.GetDeclaredSymbol(property) is { IsStatic: false, IsAbstract: false, IsExtern: false,
+                        IsPartialDefinition: false, ContainingType.TypeKind: not TypeKind.Interface } symbol)
+                    yield return symbol;
+            }
+        }
+    }
+
+    static CohesionMetrics MeasureType(CSharpCompilation compilation, TypeMetrics type, TypeDeclarationSyntax[] declarations,
+        IPropertySymbol[] properties)
     {
         var methods = declarations.SelectMany(declaration => declaration.Members.OfType<MethodDeclarationSyntax>())
             .Where(method => method.Body is not null || method.ExpressionBody is not null)
@@ -32,19 +52,23 @@ internal static class CohesionAnalysis
         var fields = declarations.SelectMany(declaration => declaration.Members.OfType<FieldDeclarationSyntax>())
             .SelectMany(field => field.Declaration.Variables).Select(variable => compilation.GetSemanticModel(variable.SyntaxTree).GetDeclaredSymbol(variable))
             .OfType<IFieldSymbol>().Where(field => !field.IsStatic && !field.IsConst).ToArray();
-        if (fields.Length == 0 || methods.Length < 2)
-            return new(type.FullName, false, "requires explicit instance fields and at least two implemented instance methods", methods.Length, fields.Length, []);
+        var state = fields.Cast<ISymbol>().Concat(properties).ToArray();
+        if (state.Length == 0 || methods.Length < 2)
+            return new(type.FullName, false, properties.Length > 0 ? "requires at least two implemented instance methods"
+                : "requires explicit instance fields and at least two implemented instance methods", methods.Length, fields.Length, []);
         if (methods.GroupBy(method => method.ToDisplayString(), StringComparer.Ordinal).Any(group => group.Count() > 1))
             return new(type.FullName, false, "ambiguous duplicate method identities; semantic errors remain advisory", methods.Length, fields.Length, []);
-        var references = methods.ToDictionary(method => (ISymbol)method, method => References(compilation, method), SymbolEqualityComparer.Default);
+        var references = methods.ToDictionary(method => (ISymbol)method, method => References(compilation, method, properties.Length > 0), SymbolEqualityComparer.Default);
         var edges = methods.ToDictionary(method => method.ToDisplayString(), method => methods.Where(other => !SymbolEqualityComparer.Default.Equals(method, other)
-            && Connected(method, other, fields, references)).Select(other => other.ToDisplayString()).Order(StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
+            && Connected(method, other, state, references)).Select(other => other.ToDisplayString()).Order(StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
         var groups = GraphTraversal.ReachableGroups(edges.Keys.Order(StringComparer.Ordinal), edges,
             new HashSet<string>(StringComparer.Ordinal)).ToArray();
-        return new(type.FullName, true, "explicit own fields and direct this-calls; accessors, inherited state and static members excluded", methods.Length, fields.Length, groups);
+        var reason = properties.Length > 0 ? "own fields, stored auto-properties and direct this-calls"
+            : "explicit own fields and direct this-calls; accessors, inherited state and static members excluded";
+        return new(type.FullName, true, reason, methods.Length, fields.Length, groups);
     }
 
-    static HashSet<ISymbol> References(CSharpCompilation compilation, IMethodSymbol method)
+    static HashSet<ISymbol> References(CSharpCompilation compilation, IMethodSymbol method, bool includeProperties)
     {
         var references = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
         foreach (var syntax in (method.PartialImplementationPart ?? method).DeclaringSyntaxReferences)
@@ -58,7 +82,8 @@ internal static class CohesionAnalysis
                 if (name.Parent is MemberBindingExpressionSyntax) continue;
                 if (IsNameof(name, model)) continue;
                 var symbol = model.GetSymbolInfo(name).Symbol;
-                if (symbol is IFieldSymbol field && IsThisField(name, model)) references.Add(field.OriginalDefinition);
+                if ((symbol is IFieldSymbol || (includeProperties && symbol is IPropertySymbol)) && UsesCurrentInstance(name, model))
+                    references.Add(symbol.OriginalDefinition);
                 if (symbol is IMethodSymbol called && IsThisCall(name, model)) references.Add(MethodIdentity(called.OriginalDefinition));
             }
         }
@@ -67,9 +92,9 @@ internal static class CohesionAnalysis
 
     static IMethodSymbol MethodIdentity(IMethodSymbol method) => method.PartialDefinitionPart ?? method;
 
-    static bool IsThisField(SimpleNameSyntax name, SemanticModel model) =>
+    static bool UsesCurrentInstance(SimpleNameSyntax name, SemanticModel model) =>
         model.GetOperation(name.Parent is MemberAccessExpressionSyntax access && access.Name == name ? access : name) is
-            IFieldReferenceOperation { Instance: IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } };
+            IMemberReferenceOperation { Instance: IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } };
 
     static bool IsThisCall(SimpleNameSyntax name, SemanticModel model)
     {
@@ -83,7 +108,7 @@ internal static class CohesionAnalysis
             { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" } expression }
         && model.GetSymbolInfo(expression).Symbol is null;
 
-    static bool Connected(IMethodSymbol left, IMethodSymbol right, IFieldSymbol[] fields,
+    static bool Connected(IMethodSymbol left, IMethodSymbol right, ISymbol[] state,
         Dictionary<ISymbol, HashSet<ISymbol>> references) => references[left].Contains(right) || references[right].Contains(left)
-        || fields.Any(field => references[left].Contains(field) && references[right].Contains(field));
+        || state.Any(member => references[left].Contains(member) && references[right].Contains(member));
 }
