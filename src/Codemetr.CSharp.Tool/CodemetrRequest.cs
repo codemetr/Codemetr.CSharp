@@ -13,6 +13,7 @@ internal sealed record CodemetrRequest
     public string? ConfigPath { get; init; }
     public string? BaselinePath { get; init; }
     public IReadOnlyList<string> DispatchContexts { get; init; } = [];
+    public IReadOnlyList<string> ProjectContexts { get; init; } = [];
     public string? Solid { get; init; }
     public bool IncludeMetrics { get; init; }
     public string? MutationReport { get; init; }

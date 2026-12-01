@@ -19,26 +19,44 @@ public static class SolidAnalysis
         IReadOnlyList<SourceDocument> documents, IReadOnlyList<SourceDocument> context, string? typeQuery,
         CodemetrConfig config, string? principles, IEnumerable<CSharpCompilation>? dispatchProjects, CancellationToken cancellationToken)
     {
-        if (principles is null) return (CodeAnalyzer.Analyze(documents, context, typeQuery, cancellationToken, config.Exclude), null);
+        var projects = dispatchProjects?.Select(project => new SolidProjectInput(project.AssemblyName ?? "", project));
+        var result = AnalyzeDetailed(documents, context, typeQuery, config, principles,
+            new SolidContextOptions(projects, DispatchOnly: true), cancellationToken);
+        if (typeQuery is not null && projects is not null && result.Coverage?.GetValueOrDefault("o") is { CoveredTypes: 0 }
+            && result.Metrics is { DocumentCount: > 0, Types.Count: 0, ParseErrors.Count: 0 })
+            throw new InvalidDataException($"No analysed type matches '{typeQuery}'");
+        return (result.Metrics, result.Solid);
+    }
+
+    /// <summary>Measure source metrics and SOLID with explicit per-principle binding coverage. Full scope validates
+    /// configured namespaces against the entire selection. Dispatch-only inputs preserve the original O-only mode.</summary>
+    public static SolidMeasurement AnalyzeDetailed(IReadOnlyList<SourceDocument> documents, IReadOnlyList<SourceDocument> context,
+        string? typeQuery, CodemetrConfig config, string? principles, SolidContextOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (principles is null)
+            return new(CodeAnalyzer.Analyze(documents, context, typeQuery, cancellationToken, config.Exclude), null, null);
         if (principles.Length == 0 || principles.Any(letter => !Principles.Contains(letter)))
             throw new ArgumentException("Expected SOLID principle initials", nameof(principles));
-        var observations = new Dictionary<string, IReadOnlyList<SolidObservation>>();
+
+        var rows = new Dictionary<string, IReadOnlyList<SolidObservation>>();
+        var coverage = new Dictionary<string, SolidCoverage>();
         void Observe(CSharpCompilation compilation, AnalysisResult result)
         {
-            if (principles.Contains('S')) observations.Add("s", Responsibility(result with
+            var source = new Lazy<SolidInputScope>(() =>
+                SolidInputScope.Source(compilation, documents, result, config.Exclude, typeQuery, cancellationToken));
+            var captured = options?.Projects is { } inputs ? new Lazy<SolidInputScope>(() =>
+                SolidInputScope.Projects(inputs, documents, config.Exclude, typeQuery, cancellationToken)) : null;
+            foreach (var principle in Principles.Where(principles.Contains))
             {
-                Cohesion = CohesionAnalysis.Measure(compilation, result.WholeTypes, result.Cohesion)
-            }));
-            if (principles == "S") return;
-            var declarations = SolidDeclaration.Collect(compilation, result, config.Exclude, cancellationToken);
-            if (principles.Contains('O')) observations.Add("o", dispatchProjects is null ? VariantDispatch.Measure(declarations, cancellationToken)
-                : ProjectDispatch.Measure(dispatchProjects, documents, typeQuery, config.Exclude, result, cancellationToken));
-            if (principles.Contains('L')) observations.Add("l", RejectedContract.Measure(declarations));
-            if (principles.Contains('I')) observations.Add("i", InterfaceUsage.Measure(declarations));
-            if (principles.Contains('D')) observations.Add("d", DependencyDirection.Measure(declarations, result, config.DependencyBoundaries));
+                var scope = captured is not null && (options?.DispatchOnly != true || principle == 'O') ? captured.Value : source.Value;
+                var key = char.ToLowerInvariant(principle).ToString();
+                rows[key] = SolidMeasurementRules.Measure(principle, scope, compilation, result, config.DependencyBoundaries, options?.FullScope == true, cancellationToken);
+                coverage[key] = scope.Coverage.For(principle, rows[key], scope.ConflictingAssemblies);
+            }
         }
         var metrics = CodeAnalyzer.AnalyzeCore(documents, context, typeQuery, cancellationToken, config.Exclude, Observe);
-        return (metrics, observations);
+        return new(metrics, rows, coverage);
     }
 
     /// <summary>Summarizes existing state-based cohesion for selected logical types.</summary>

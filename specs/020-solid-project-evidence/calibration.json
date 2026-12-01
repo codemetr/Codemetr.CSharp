@@ -1,0 +1,1197 @@
+{
+  "selection": "Purposive real cases spanning reviewed and silent source patterns; no random population sample. D uses explicit laboratory policies, separate from inferred design intent.",
+  "criterion": "Read the linked source and contract. For each S/O/L/I case decide whether the code provides substantive evidence of a design issue requiring follow-up under that principle. For D decide whether the exact policy forbids a dependency in the stated file. Classify yes, no, or insufficient, and provide reason and path:line.",
+  "sourceCommits": {
+    "sprechen-io/sprechen-io": "84bf71863dd932743b0900bb584c044646b7f9a2",
+    "codemetr/Codemetr.CSharp": "2bfdc915c8f9dbdf343d2d7d6d7675617e52f6aa",
+    "codemetr/Codemetr.CSharp.Cover": "a80dffaf3d09c49287ef3e1f01c4e94e8aab7cbf"
+  },
+  "reviewerAgreement": {
+    "agree": 16,
+    "total": 17
+  },
+  "caseCounts": {
+    "quiet / no": 6,
+    "quiet / yes": 2,
+    "signal / no": 3,
+    "signal / yes": 6
+  },
+  "reportContexts": {
+    "sprechen-project": {
+      "sha256": "d3660a22b7fbd723ebc4fa519fec885fcf7938c1edd1014adfdbe02c11006ecf",
+      "captures": [
+        "Sprechen.Common.Cqrs.json",
+        "Sprechen.Service.json",
+        "Sprechen.Speech.App.CaptureRuntime.json",
+        "Sprechen.Speech.App.Contracts.json",
+        "Sprechen.Speech.App.GrpcInfrastructure.json",
+        "Sprechen.Speech.DialogRuntime.Contracts.json",
+        "Sprechen.Speech.TestDoubles.json",
+        "Sprechen.Speech.TextNormalization.json",
+        "Sprechen.Speech.WakeWord.Contracts.json",
+        "Sprechen.VoiceAssistant.VoiceInteraction.json",
+        "Sprechen.VoiceAssistant.WakeRuntime.json"
+      ],
+      "checks": {
+        "s": {
+          "context": "project",
+          "selectedFiles": 897,
+          "coveredFiles": 897,
+          "compilationErrors": 0,
+          "bindingComplete": false,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 3,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        },
+        "o": {
+          "context": "project",
+          "selectedFiles": 897,
+          "coveredFiles": 897,
+          "compilationErrors": 0,
+          "bindingComplete": false,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 3,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        },
+        "l": {
+          "context": "project",
+          "selectedFiles": 897,
+          "coveredFiles": 897,
+          "compilationErrors": 0,
+          "bindingComplete": false,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 3,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        },
+        "i": {
+          "context": "project",
+          "selectedFiles": 897,
+          "coveredFiles": 897,
+          "compilationErrors": 0,
+          "bindingComplete": false,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 3,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        }
+      }
+    },
+    "self-frozen-project": {
+      "sha256": "cc34b2656abeaa0e9b93ff973b56fa33c31eb427e69adf1dcb0f2c95bf4d50b8",
+      "captures": [
+        "Codemetr.CSharp.Tool.json",
+        "Codemetr.CSharp.json"
+      ],
+      "checks": {
+        "s": {
+          "context": "project",
+          "selectedFiles": 84,
+          "coveredFiles": 84,
+          "compilationErrors": 0,
+          "bindingComplete": true,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 0,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        },
+        "o": {
+          "context": "project",
+          "selectedFiles": 84,
+          "coveredFiles": 84,
+          "compilationErrors": 0,
+          "bindingComplete": true,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 0,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        }
+      }
+    },
+    "cover-project": {
+      "sha256": "2153818c69ca03d483b2f98f34d9689a4b872b80ea42c07cd21c32a56c47898c",
+      "captures": [
+        "Codemetr.CSharp.Cover.Tool.json",
+        "Codemetr.CSharp.Cover.json"
+      ],
+      "checks": {
+        "s": {
+          "context": "project",
+          "selectedFiles": 47,
+          "coveredFiles": 47,
+          "compilationErrors": 0,
+          "bindingComplete": false,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 1,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        },
+        "o": {
+          "context": "project",
+          "selectedFiles": 47,
+          "coveredFiles": 47,
+          "compilationErrors": 0,
+          "bindingComplete": false,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 1,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        }
+      }
+    },
+    "diacritics-System.Text": {
+      "sha256": "547eacd19738d0134f2b3041efb0c9cd92a00821490bd373aecdc670edb30bb8",
+      "captures": [
+        "Sprechen.Speech.TextNormalization.json"
+      ],
+      "checks": {
+        "d": {
+          "context": "project",
+          "selectedFiles": 1,
+          "coveredFiles": 1,
+          "compilationErrors": 0,
+          "bindingComplete": true,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 0,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        }
+      }
+    },
+    "diacritics-System.Net.Http": {
+      "sha256": "598227ab93a45a2d0d1bea17c40c8d573df70c7d44e860016bbb6130a5dca3a7",
+      "captures": [
+        "Sprechen.Speech.TextNormalization.json"
+      ],
+      "checks": {
+        "d": {
+          "context": "project",
+          "selectedFiles": 1,
+          "coveredFiles": 1,
+          "compilationErrors": 0,
+          "bindingComplete": true,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 0,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        }
+      }
+    },
+    "cover-xml": {
+      "sha256": "54de03bec258d5f6e1b2ee083eca549ab562b9e16531299a7889eaa582d25a00",
+      "captures": [
+        "Codemetr.CSharp.Cover.Tool.json",
+        "Codemetr.CSharp.Cover.json"
+      ],
+      "checks": {
+        "d": {
+          "context": "project",
+          "selectedFiles": 1,
+          "coveredFiles": 1,
+          "compilationErrors": 0,
+          "bindingComplete": false,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 1,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        }
+      }
+    },
+    "self-policy-case": {
+      "sha256": "26fecfcff8945e0c629a783aa32a2c4fbc68e893c4da4f98ae37ac4fc1120d33",
+      "captures": [
+        "Codemetr.CSharp.Tool.json",
+        "Codemetr.CSharp.json"
+      ],
+      "checks": {
+        "d": {
+          "context": "project",
+          "selectedFiles": 1,
+          "coveredFiles": 1,
+          "compilationErrors": 0,
+          "bindingComplete": true,
+          "uncoveredFiles": 0,
+          "unmeasuredPartialFiles": 0,
+          "inactiveFiles": 0,
+          "unparsedFiles": 0,
+          "unjoinedAssemblyIdentities": 0
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "S1",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "PcmSpeechCapturePeakLevel",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmSpeechCapturePeakLevel.cs",
+          "sha256": "ef309c1dfd05ea41d10121f085a7c37c6642dc8054f7eef01213611eb84240cf"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Die Klasse zählt Pegel und Frames für die Diagnose und entscheidet zugleich über die statische oder adaptive Startschwelle. Diese Auswahl beeinflusst im Segmenter direkt, ob die Sprachaufnahme beginnt.",
+        "Die Klasse zählt und protokolliert Pegelmessungen. Sie entscheidet außerdem anhand von Startkontext und Puffer, ob die Erkennung die adaptive oder die statische Schwelle anwendet. Eine Änderung der Erkennungsregel betrifft damit auch den Träger der Messwerte."
+      ],
+      "adjudication": "yes",
+      "reason": "Amplitude and frame observation and the choice of an adaptive onset threshold can change independently. The segmenter uses the resulting threshold.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmSpeechCapturePeakLevel.cs:24",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmSpeechCapturePeakLevel.cs:45",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmSpeechCaptureSegmenter.cs:222",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmSpeechCapturePeakLevel.cs:40"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "sprechen-project",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.App.CaptureRuntime.Services.PcmSpeechCapturePeakLevel",
+          "status": "review",
+          "detail": "own fields, stored auto-properties, captured primary-constructor parameters and direct this-calls",
+          "context": "Sprechen.Speech.App.CaptureRuntime.json",
+          "evidenceCount": 2,
+          "caseSites": [
+            {
+              "file": "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmSpeechCapturePeakLevel.cs",
+              "lines": [
+                12
+              ],
+              "context": "Sprechen.Speech.App.CaptureRuntime.json"
+            }
+          ],
+          "groups": [
+            "Sprechen.Speech.App.CaptureRuntime.Services.PcmSpeechCapturePeakLevel.Observe(int)",
+            "Sprechen.Speech.App.CaptureRuntime.Services.PcmSpeechCapturePeakLevel.ObserveOnsetDecision(int, int), Sprechen.Speech.App.CaptureRuntime.Services.PcmSpeechCapturePeakLevel.ResolveOnsetThreshold(Sprechen.Speech.App.CaptureRuntime.Services.PcmSpeechCaptureStartContextPolicy, Sprechen.Speech.App.CaptureRuntime.Services.PcmSpeechCaptureBufferedAudioState, int)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "CachedDelegateDispatcherBase",
+      "files": [
+        {
+          "path": "src/_shared/Sprechen.Common.Cqrs/CachedDelegateDispatcherBase.cs",
+          "sha256": "81e9a9d62d898a86feded96b0a51bbac7040f1b034475c00b5ff124dd1c75c28"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "RegisterCore hinterlegt genau den typisierten Handler samt Ergebnistyp, den DispatchCoreAsync für dieselbe Anfrage nachschlägt, prüft und aufruft. Die Methoden bilden gemeinsam den Dispatch-Vertrag ab.",
+        "Registrierung und Ausführung verwenden dieselbe Zuordnung von Anfragetyp zu Delegate und Ergebnistyp. Die Prüfungen beim Aufruf sichern genau die bei der Registrierung hinterlegte Vereinbarung."
+      ],
+      "adjudication": "no",
+      "reason": "Registration and dispatch implement the same type-indexed handler protocol. Dispatch relies on the delegate and result type established by registration.",
+      "sourceEvidence": [
+        "src/_shared/Sprechen.Common.Cqrs/CachedDelegateDispatcherBase.cs:28",
+        "src/_shared/Sprechen.Common.Cqrs/CachedDelegateDispatcherBase.cs:48",
+        "src/_shared/Sprechen.Common.Cqrs/CachedDelegateDispatcherBase.cs:59",
+        "src/_shared/Sprechen.Common.Cqrs/CachedDelegateDispatcherBase.cs:53"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "sprechen-project",
+      "measurement": "observed",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Common.Cqrs.CachedDelegateDispatcherBase",
+          "status": "observed",
+          "detail": "explicit own fields and direct this-calls; accessors, inherited state and static members excluded",
+          "context": "Sprechen.Common.Cqrs.json",
+          "evidenceCount": 1,
+          "caseSites": [
+            {
+              "file": "src/_shared/Sprechen.Common.Cqrs/CachedDelegateDispatcherBase.cs",
+              "lines": [
+                9
+              ],
+              "context": "Sprechen.Common.Cqrs.json"
+            }
+          ],
+          "groups": [
+            "Sprechen.Common.Cqrs.CachedDelegateDispatcherBase.DispatchCoreAsync<TResult>(object, System.Threading.CancellationToken), Sprechen.Common.Cqrs.CachedDelegateDispatcherBase.RegisterCore<TRequest, TResult>(System.Type, System.Func<TRequest, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>>)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "repository": "codemetr/Codemetr.CSharp",
+      "case": "Codemetr.CSharp.AnalysisScope",
+      "files": [
+        {
+          "path": "src/Codemetr.CSharp/AnalysisScope.cs",
+          "sha256": "1d6dfcbd80fa1ef561b6dbf51f6e96d990d61ea647fbb6af24e9087e068f7a72"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Contains bestimmt die Zugehörigkeit von Dateien und Typen zum Lauf. Judge entscheidet zusätzlich, wann ein verschwundener Baseline-Eintrag als behoben gilt, etwa nach einem Umzug in eine ungemessene Teilklasse. Die Beweisregel lässt sich bei identischer Dateiauswahl ändern.",
+        "Contains bestimmt den ausgewählten Datei- und Typumfang. Judge entscheidet separat, wann das Verschwinden eines Baseline-Eintrags als behoben gilt, und wertet dafür verschobene Deklarationen und verdeckte Member aus. Beide Regeln können unabhängig fachlich geändert werden."
+      ],
+      "adjudication": "yes",
+      "reason": "File and type selection and the decision about disappeared baseline entries change for different reasons. Baseline reconciliation consumes that decision.",
+      "sourceEvidence": [
+        "src/Codemetr.CSharp/AnalysisScope.cs:79",
+        "src/Codemetr.CSharp/AnalysisScope.cs:55",
+        "src/Codemetr.CSharp/AnalysisScope.cs:69",
+        "src/Codemetr.CSharp/Baseline.cs:95",
+        "src/Codemetr.CSharp/AnalysisScope.cs:51"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "self-frozen-project",
+      "measurement": "observed",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Codemetr.CSharp.AnalysisScope",
+          "status": "observed",
+          "detail": "own fields, stored auto-properties, captured primary-constructor parameters and direct this-calls",
+          "context": "Codemetr.CSharp.json",
+          "evidenceCount": 1,
+          "caseSites": [
+            {
+              "file": "src/Codemetr.CSharp/AnalysisScope.cs",
+              "lines": [
+                11
+              ],
+              "context": "Codemetr.CSharp.json"
+            }
+          ],
+          "groups": [
+            "Codemetr.CSharp.AnalysisScope.Contains(string, string), Codemetr.CSharp.AnalysisScope.Judge(Codemetr.CSharp.BaselineEntry, System.Func<string, bool>?), Codemetr.CSharp.AnalysisScope.JudgeDeleted(Codemetr.CSharp.BaselineEntry, Codemetr.CSharp.DeclarationSite[])"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "repository": "codemetr/Codemetr.CSharp.Cover",
+      "case": "Codemetr.CSharp.Cover.FileLayer",
+      "files": [
+        {
+          "path": "src/Codemetr.CSharp.Cover/FileLayer.cs",
+          "sha256": "8161b1ae7005ec49564de12bc602ce63e2e90cf24836c989d9c30ac74e532cfc"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "Die Klasse ordnet Berichtszeilen einer Quelldatei zu, bewertet deren fehlende Messwerte und bildet daraus die Summen je Datei, Typ und Member. Alle Ergebnisse beruhen auf derselben Zuordnung und Ausschlusspolitik.",
+        "Der Dateibericht führt gemeldete und fehlende Zeilen zusammen, ordnet sie dem Quellcode zu und berechnet daraus Member-, Typ- und Dateideckung. Ausschlüsse und die Behandlung uninstrumentierter Funktionen bestimmen denselben Zähler und Nenner."
+      ],
+      "adjudication": "no",
+      "reason": "The constructor and helpers implement one source-to-report coverage calculation, sharing the classification of reported and uninstrumented members.",
+      "sourceEvidence": [
+        "src/Codemetr.CSharp.Cover/FileLayer.cs:18",
+        "src/Codemetr.CSharp.Cover/FileLayer.cs:42",
+        "src/Codemetr.CSharp.Cover/FileLayer.cs:59",
+        "src/Codemetr.CSharp.Cover/FileLayer.cs:88",
+        "src/Codemetr.CSharp.Cover/FileLayer.cs:46",
+        "src/Codemetr.CSharp.Cover/FileLayer.cs:60",
+        "src/Codemetr.CSharp.Cover/FileLayer.cs:87"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "cover-project",
+      "measurement": "observed",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Codemetr.CSharp.Cover.FileLayer",
+          "status": "observed",
+          "detail": "own fields, stored auto-properties, captured primary-constructor parameters and direct this-calls",
+          "context": "Codemetr.CSharp.Cover.json",
+          "evidenceCount": 1,
+          "caseSites": [
+            {
+              "file": "src/Codemetr.CSharp.Cover/FileLayer.cs",
+              "lines": [
+                4
+              ],
+              "context": "Codemetr.CSharp.Cover.json"
+            }
+          ],
+          "groups": [
+            "Codemetr.CSharp.Cover.FileLayer.AddUnreportedInitializers(), Codemetr.CSharp.Cover.FileLayer.IsUninstrumented(int), Codemetr.CSharp.Cover.FileLayer.JudgeMember(int), Codemetr.CSharp.Cover.FileLayer.Measure(int), Codemetr.CSharp.Cover.FileLayer.TakeReportedLines()"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O1",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "Audio MIME mapping across the client and server boundary",
+      "files": [
+        {
+          "path": "src/service/Sprechen.Service/Grpc/GrpcAudioMimeTypeMapper.cs",
+          "sha256": "e65ca1c7a30857b78779203f4016fac5044189e50025715a86ed55208d336ea2"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.App.GrpcInfrastructure/Services/SpeechAudioMimeTypeGrpcMapper.cs",
+          "sha256": "10f7c3efbcca79b638f1fe1366d49374e5aa854b90fb21e979fe87b41f41a210"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Ein zusätzliches unterstütztes Audioformat braucht dieselbe Paarung in beiden Richtungen auf Client und Server. Ein ausgelassener Eintrag fällt auf Unspecified zurück, sodass unvollständige Erweiterungen als gültiger Standardwert durchlaufen.",
+        "Ein zusätzliches übertragbares Format erfordert vier manuelle Zuordnungen in den beiden Grenzadaptern. Fehlt nur eine Richtung, degradiert sie unbemerkt auf Unspecified. Die gemeinsame Protobuf-Aufzählung liefert eine überprüfbare Referenz für alle vier Richtungen."
+      ],
+      "adjudication": "yes",
+      "reason": "Adding an audio format requires synchronizing both boundary mappers. Fallthrough to Unspecified can hide an omitted mapping. The two mappers implement four conversions in total. Two sites switch on the shared wire enum.",
+      "sourceEvidence": [
+        "src/service/Sprechen.Service/Grpc/GrpcAudioMimeTypeMapper.cs:12",
+        "src/service/Sprechen.Service/Grpc/GrpcAudioMimeTypeMapper.cs:23",
+        "src/speech/Sprechen.Speech.App.GrpcInfrastructure/Services/SpeechAudioMimeTypeGrpcMapper.cs:13",
+        "src/speech/Sprechen.Speech.App.GrpcInfrastructure/Services/SpeechAudioMimeTypeGrpcMapper.cs:27",
+        "src/contracts/Sprechen.Proto/Protos/speech.proto:7"
+      ],
+      "additionalEvidenceOutsideReportTypes": [
+        "src/contracts/Sprechen.Proto/Protos/speech.proto"
+      ],
+      "report": "sprechen-project",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "enum Sprechen.Proto.AudioMimeType",
+          "status": "review",
+          "detail": "Repeated variant dispatch in measurable context",
+          "evidenceCount": 2,
+          "caseSites": [
+            {
+              "file": "src/service/Sprechen.Service/Grpc/GrpcAudioMimeTypeMapper.cs",
+              "lines": [
+                12
+              ],
+              "context": "Sprechen.Service.json"
+            },
+            {
+              "file": "src/speech/Sprechen.Speech.App.GrpcInfrastructure/Services/SpeechAudioMimeTypeGrpcMapper.cs",
+              "lines": [
+                13
+              ],
+              "context": "Sprechen.Speech.App.GrpcInfrastructure.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "repository": "codemetr/Codemetr.CSharp.Cover",
+      "case": "Adding a coverage-report file format to CoverageReportReader",
+      "files": [
+        {
+          "path": "src/Codemetr.CSharp.Cover/CoverageReportReader.cs",
+          "sha256": "0ff7d5a52f5e24cb5bcc761cc8ebdb76150ba89f3bbb26890256a17be80879c7"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Für ein weiteres Eingabeformat muss Read seinen Switch und die fest kodierte Liste erwarteter Formate ändern. Die konkreten Decoder sind private Methoden derselben Klasse, während der Aufrufer nur das gemeinsame Ergebnis benötigt.",
+        "Für ein weiteres Format müssen die zentrale Erkennung und die auf zwei Formate festgelegte Fehlermeldung geändert werden. Der Einstieg bindet beide konkreten Parser direkt und bietet einem dritten Leser keinen Registrierungspunkt."
+      ],
+      "adjudication": "yes",
+      "reason": "A new report format requires changing the central XML-root discriminator, its supported-format message and parser dispatch. A single string switch falls outside the repeated variant check.",
+      "sourceEvidence": [
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:17",
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:21",
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:25",
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:59",
+        "src/Codemetr.CSharp.Cover.Tool/EvidenceCollector.cs:103",
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:11"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "cover-project",
+      "measurement": "no matching row",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": []
+    },
+    {
+      "id": "O3",
+      "repository": "codemetr/Codemetr.CSharp",
+      "case": "Adding C# syntax forms to cyclomatic and cognitive complexity",
+      "files": [
+        {
+          "path": "src/Codemetr.CSharp/CyclomaticComplexity.cs",
+          "sha256": "8de632bfd62483015dcf3ad1a4bdc14c79073dcd0408103ba7241582bdf9be7b"
+        },
+        {
+          "path": "src/Codemetr.CSharp/CognitiveComplexity.cs",
+          "sha256": "e11c960d05d3316e80995456438d3ed292d6753c5d503a790f68e0f7168e97c4"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "Die Metriken beantworten unterschiedliche Fragen zu einer Syntaxform. Beispielsweise zählt McCabe einzelne Switch-Arme, die kognitive Metrik den Switch und die Schachtelung seiner Arme. Die Fallunterscheidungen implementieren die jeweiligen Messdefinitionen.",
+        "Die beiden Metriken beantworten verschiedene Fragen zur selben Syntax. Ein switch zählt bei McCabe einzelne Entscheidungen und bei der kognitiven Metrik unter anderem Verschachtelung. Die sprachabhängigen Regeln sind in den jeweiligen Metriken lokalisiert. Eine Erweiterungspflicht für Dritte oder eine identisch zu pflegende Gewichtung ist hier nicht belegt."
+      ],
+      "adjudication": "no",
+      "reason": "The cyclomatic rule counts decisions and the cognitive rule weights interruptions and nesting. Their treatment of switch arms differs deliberately. A common syntax input does not establish a shared extension obligation.",
+      "sourceEvidence": [
+        "src/Codemetr.CSharp/CyclomaticComplexity.cs:23",
+        "src/Codemetr.CSharp/CognitiveComplexity.cs:27",
+        "src/Codemetr.CSharp/CognitiveComplexity.cs:46",
+        "src/Codemetr.CSharp/CyclomaticComplexity.cs:16",
+        "src/Codemetr.CSharp/CognitiveComplexity.cs:23",
+        "src/Codemetr.CSharp/CognitiveComplexity.cs:45"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "self-frozen-project",
+      "measurement": "no matching row",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": []
+    },
+    {
+      "id": "L1",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "SpeechSampleRing.ReadRightSized, inherited default and its caller",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/SpeechSampleRing.cs",
+          "sha256": "29934eac623d2e8703a17de841bdc02ef7bc498e3b02b26559bfe2764df26286"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmRingChunkReader.cs",
+          "sha256": "db9f041df58d2a92700a30e317c1b3ec4cb3e90769ae53e6586720a3905680dc"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Der Basistyp verspricht eine begrenzte Kopie mit Cursorfortschritt oder null bei fehlenden Daten. Eine Unterklasse kann die Implementierung erben und bei jedem gültigen Aufruf NotSupportedException werfen. Der Chunk-Leser ruft die Methode über den Basistyp auf.",
+        "Die öffentliche Basismethode verspricht Kopie, Cursorfortschritt oder null. Eine Unterklasse darf jedoch eine Implementierung erben, die bei jeder gültigen Anfrage wirft. Der Chunk-Leser ruft die Methode an jedem ihm gegebenen SpeechSampleRing direkt auf."
+      ],
+      "adjudication": "yes",
+      "reason": "The base contract promises a right-sized copy or an empty result. The default unconditionally refuses, while the chunk reader calls the operation through the base type.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/SpeechSampleRing.cs:36",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/SpeechSampleRing.cs:40",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/PcmRingChunkReader.cs:14"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "sprechen-project",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.App.CaptureRuntime.Services.SpeechSampleRing.ReadRightSized(ref Sprechen.Speech.App.Contracts.Services.SampleCursor, int)",
+          "status": "review",
+          "detail": "Inheritable default always throws System.NotSupportedException; check the stated behavioral contract",
+          "evidenceCount": 1,
+          "caseSites": [
+            {
+              "file": "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/SpeechSampleRing.cs",
+              "lines": [
+                40
+              ],
+              "context": "Sprechen.Speech.App.CaptureRuntime.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "InMemorySpeechSampleRing.ReadRightSized compared with its contract",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/SpeechSampleRing.cs",
+          "sha256": "29934eac623d2e8703a17de841bdc02ef7bc498e3b02b26559bfe2764df26286"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/InMemorySpeechSampleRing.cs",
+          "sha256": "b15671bec6d3a5df40a79f266170610575b6a9e5df207306d5b74e18e6751688"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "Der Override reicht die Byteobergrenze an den Ring weiter, übernimmt dessen fortgeschriebenen Cursor und gibt die Kopie zurück. Für einen Cursor vor dem Fenster übersetzt er die Stale-Ausnahme, für einen vorauseilenden Cursor liefert er null.",
+        "Der Override übergibt die Byteobergrenze an den Ring, übernimmt den fortgeschriebenen Cursor und reicht dessen Kopie zurück. Einen Cursor vor dem Fenster übersetzt er in die Ring-Ausnahme, einen ungültigen Cursor ohne verfügbare Daten in null."
+      ],
+      "adjudication": "no",
+      "reason": "The concrete override copies from the ring, advances the cursor and returns the documented empty result for a stale cursor. The rejecting base implementation is a different case.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/SpeechSampleRing.cs:36",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/InMemorySpeechSampleRing.cs:13",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/InMemorySpeechSampleRing.cs:101",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/InMemorySpeechSampleRing.cs:105",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/InMemorySpeechSampleRing.cs:111",
+        "src/speech/Sprechen.Speech.App.CaptureRuntime/Services/InMemorySpeechSampleRing.cs:109"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "sprechen-project",
+      "measurement": "no matching row",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": []
+    },
+    {
+      "id": "L3",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "RecordingSpeechService.CaptureTranscriptAsync substituting the interface in its test role",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs",
+          "sha256": "79329ce38f34d9cf7b8825189d7e0d3f6bb1a0781c211a2d6d1cd7847f874311"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.DialogRuntime.Contracts/Dialogs/SpeechAssistant/IFormVoiceCommandSpeechService.cs",
+          "sha256": "d98a801458a52ee12213e62a1cc5faff25fb35a78ffb3388d94f03292ae255eb"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "In der geprüften Testrolle zeichnet das Double Ansagen auf. Die Aufnahme-Fixture übergibt die Erfassung eigens an captureSpeech. CaptureTranscriptAsync wäre als allgemeiner Ersatz unbrauchbar, doch die belegte Rolle erfordert diese Operation nicht.",
+        "Das Testdouble implementiert den Erfassungsvertrag, verwirft aber jeden zulässigen CaptureTranscriptAsync-Aufruf mit NotSupportedException. Die Fixture umgeht diese Einschränkung explizit mit einem separaten Dienst für die Erfassung. Der Austauschbarkeitsbefund betrifft das Testdouble."
+      ],
+      "adjudication": "no",
+      "reason": "CaptureTranscriptAsync really rejects a nominal interface obligation. In the reviewed test fixture a separate capture service receives this call and RecordingSpeechService records spoken error output. No L change is established for this test role.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs:18",
+        "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs:49",
+        "src/speech/Sprechen.Speech.DialogRuntime.Contracts/Dialogs/SpeechAssistant/IFormVoiceCommandSpeechService.cs:19",
+        "src/voice-assistant/Sprechen.VoiceAssistant.Dialogs.Tests/Dialogs/SpeechAssistant/CaptureTurnFixture.cs:31",
+        "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs:9",
+        "src/voice-assistant/Sprechen.VoiceAssistant.Dialogs.Tests/Dialogs/SpeechAssistant/CaptureTurnFixture.cs:60"
+      ],
+      "additionalEvidenceOutsideReportTypes": [
+        "src/voice-assistant/Sprechen.VoiceAssistant.Dialogs.Tests/Dialogs/SpeechAssistant/CaptureTurnFixture.cs"
+      ],
+      "report": "sprechen-project",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.TestDoubles.RecordingSpeechService.CaptureTranscriptAsync(string, string, Sprechen.Speech.DialogRuntime.Contracts.Dialogs.SpeechAssistant.FormVoiceCommandCaptureSettings, System.Action, Sprechen.Speech.DialogRuntime.Contracts.Dialogs.SpeechAssistant.SpeechCaptureTelemetryContext?, Sprechen.Speech.App.Contracts.Services.RecognitionProfile, Sprechen.Speech.App.Contracts.Services.SpeechKeyterms?, System.Threading.CancellationToken)",
+          "status": "review",
+          "detail": "Always throws System.NotSupportedException; check the stated behavioral contract",
+          "evidenceCount": 1,
+          "caseSites": [
+            {
+              "file": "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs",
+              "lines": [
+                18
+              ],
+              "context": "Sprechen.Speech.TestDoubles.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I1",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "IFormVoiceCommandSpeechService from its consumers, especially the read-only speaker",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.DialogRuntime.Contracts/Dialogs/SpeechAssistant/IFormVoiceCommandSpeechService.cs",
+          "sha256": "d98a801458a52ee12213e62a1cc5faff25fb35a78ffb3388d94f03292ae255eb"
+        },
+        {
+          "path": "src/voice-assistant/Sprechen.VoiceAssistant.VoiceInteraction/Dialogs/SpeechAssistant/FormVoiceCommandReadOnlyFieldSpeaker.cs",
+          "sha256": "6926eedc8f456ce676c8355fc9f8327cb903084d7134e781a2a92c1310fe0ecf"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs",
+          "sha256": "79329ce38f34d9cf7b8825189d7e0d3f6bb1a0781c211a2d6d1cd7847f874311"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Der Vorleser benötigt einzig SpeakSafeAsync, hängt aber auch vom Vertrag für Aufnahme und Bestätigung ab. Das Aufzeichnungsdouble muss diese Eingabeoperationen implementieren und weist sie jeweils zurück.",
+        "Der Vorleser braucht nur SpeakSafeAsync, hängt aber auch an Aufnahme und Bestätigung. Das RecordingSpeechService-Testdouble muss die fremden Fähigkeiten eigens mit werfenden Methoden abdecken."
+      ],
+      "adjudication": "yes",
+      "reason": "The read-only field speaker uses speech output alone. A playback test double must implement four capture or confirmation operations that it rejects. Client-specific contracts merit review.",
+      "sourceEvidence": [
+        "src/voice-assistant/Sprechen.VoiceAssistant.VoiceInteraction/Dialogs/SpeechAssistant/FormVoiceCommandReadOnlyFieldSpeaker.cs:15",
+        "src/voice-assistant/Sprechen.VoiceAssistant.VoiceInteraction/Dialogs/SpeechAssistant/FormVoiceCommandReadOnlyFieldSpeaker.cs:58",
+        "src/speech/Sprechen.Speech.DialogRuntime.Contracts/Dialogs/SpeechAssistant/IFormVoiceCommandSpeechService.cs:19",
+        "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs:18",
+        "src/speech/Sprechen.Speech.TestDoubles/RecordingSpeechService.cs:47",
+        "src/speech/Sprechen.Speech.DialogRuntime.Contracts/Dialogs/SpeechAssistant/IFormVoiceCommandSpeechService.cs:60"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "sprechen-project",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.DialogRuntime.Contracts.Dialogs.SpeechAssistant.IFormVoiceCommandSpeechService",
+          "status": "review",
+          "detail": "Sprechen.Speech.TestDoubles.FormVoiceCommandSpeechServiceMockExtensions and Sprechen.VoiceAssistant.VoiceInteraction.Dialogs.SpeechAssistant.CharacterAccumulationAnchoredCommandFlow use disjoint operations. Directly bound interface uses in measurable source; external and dynamic uses are unknown",
+          "evidenceCount": 82,
+          "caseSites": [
+            {
+              "file": "src/voice-assistant/Sprechen.VoiceAssistant.VoiceInteraction/Dialogs/SpeechAssistant/FormVoiceCommandReadOnlyFieldSpeaker.cs",
+              "lines": [
+                58
+              ],
+              "context": "Sprechen.VoiceAssistant.VoiceInteraction.json"
+            }
+          ],
+          "consumerCount": 40,
+          "caseConsumers": [
+            {
+              "type": "Sprechen.VoiceAssistant.VoiceInteraction.Dialogs.SpeechAssistant.FormVoiceCommandReadOnlyFieldSpeaker",
+              "members": [
+                "Sprechen.Speech.DialogRuntime.Contracts.Dialogs.SpeechAssistant.IFormVoiceCommandSpeechService.SpeakSafeAsync(string, string, Sprechen.Mda.Contracts.V1.Catalog.VoiceDialogSettings, System.Threading.CancellationToken)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "IWakeStitchResultVisitor and variant consumers",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.WakeWord.Contracts/IWakeStitchResultVisitor.cs",
+          "sha256": "676ec1488033680326ccdffcb8c5d49d032fac1653d2542b56568ba59cccc772"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchStartedResult.cs",
+          "sha256": "cecf853caaf651a4cc7f929954d1e88062ff3b325f426a79c035b3586c7c751c"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchNoOpResult.cs",
+          "sha256": "97922f949756e9a9ab6758e7d781d356ef043f45c67e7205514c5c6c1433226c"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchAttachedResult.cs",
+          "sha256": "3516689ad98018aeb965afa1d0650b3fd120eeb7da8b852604619e079cf1b526"
+        },
+        {
+          "path": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchExpiredResult.cs",
+          "sha256": "81ed6702c88140c075cd98062e18e74e9b296a94931d20b63e106dd99f42bdfd"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "Jede Variante ruft über Accept ihren zugehörigen Besuchszweig auf. Der tatsächlich eingesetzte Besucher überführt alle vier Fälle in konkrete Aktivierungsergebnisse, weshalb die vier Methoden eine vollständige Operation über diese Ergebnisfamilie bilden.",
+        "Die vier Methoden decken die geschlossene Ergebnisfamilie ab. Jede Variante delegiert an ihren vorgesehenen Zweig, und der produktive ArbitrationVisitor liefert für jeden Fall ein fachlich eigenes Ergebnis. Die Vollständigkeit wird vom Verbraucher benötigt."
+      ],
+      "adjudication": "no",
+      "reason": "Each result forwards to its own visitor method. The arbitration visitor implements the whole closed set. Per-variant use is the stated visitor design.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.WakeWord.Contracts/IWakeStitchResultVisitor.cs:4",
+        "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchStartedResult.cs:17",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeStitchResultArbitrationVisitor.cs:18",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeStitchResultArbitrationVisitor.cs:47",
+        "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchNoOpResult.cs:19"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "sprechen-project",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.WakeWord.Contracts.IWakeStitchResultVisitor<TResult>",
+          "status": "review",
+          "detail": "Sprechen.Speech.WakeWord.Contracts.WakeStitchAttachedResult and Sprechen.Speech.WakeWord.Contracts.WakeStitchExpiredResult use disjoint operations. Directly bound interface uses in measurable source; external and dynamic uses are unknown",
+          "evidenceCount": 4,
+          "caseSites": [
+            {
+              "file": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchAttachedResult.cs",
+              "lines": [
+                21
+              ],
+              "context": "Sprechen.Speech.WakeWord.Contracts.json"
+            },
+            {
+              "file": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchExpiredResult.cs",
+              "lines": [
+                17
+              ],
+              "context": "Sprechen.Speech.WakeWord.Contracts.json"
+            },
+            {
+              "file": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchNoOpResult.cs",
+              "lines": [
+                19
+              ],
+              "context": "Sprechen.Speech.WakeWord.Contracts.json"
+            },
+            {
+              "file": "src/speech/Sprechen.Speech.WakeWord.Contracts/WakeStitchStartedResult.cs",
+              "lines": [
+                17
+              ],
+              "context": "Sprechen.Speech.WakeWord.Contracts.json"
+            }
+          ],
+          "consumerCount": 4,
+          "caseConsumers": [
+            {
+              "type": "Sprechen.Speech.WakeWord.Contracts.WakeStitchAttachedResult",
+              "members": [
+                "Sprechen.Speech.WakeWord.Contracts.IWakeStitchResultVisitor<TResult>.VisitAttached(Sprechen.Speech.WakeWord.Contracts.WakeStitchAttachedResult)"
+              ]
+            },
+            {
+              "type": "Sprechen.Speech.WakeWord.Contracts.WakeStitchExpiredResult",
+              "members": [
+                "Sprechen.Speech.WakeWord.Contracts.IWakeStitchResultVisitor<TResult>.VisitExpired(Sprechen.Speech.WakeWord.Contracts.WakeStitchExpiredResult)"
+              ]
+            },
+            {
+              "type": "Sprechen.Speech.WakeWord.Contracts.WakeStitchNoOpResult",
+              "members": [
+                "Sprechen.Speech.WakeWord.Contracts.IWakeStitchResultVisitor<TResult>.VisitNoOp(Sprechen.Speech.WakeWord.Contracts.WakeStitchNoOpResult)"
+              ]
+            },
+            {
+              "type": "Sprechen.Speech.WakeWord.Contracts.WakeStitchStartedResult",
+              "members": [
+                "Sprechen.Speech.WakeWord.Contracts.IWakeStitchResultVisitor<TResult>.VisitStarted(Sprechen.Speech.WakeWord.Contracts.WakeStitchStartedResult)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I3",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "IContinuousSegmentStreamSource in recording lifecycle clients",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.App.Contracts/Services/IContinuousSegmentStreamSource.cs",
+          "sha256": "ec42cfe9d5efcb83645e6814ce8316ae91475bf1527df6586e7495c39cff7453"
+        },
+        {
+          "path": "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeListeningTeardown.cs",
+          "sha256": "cf4368501ad20983ef5ad34571a11b93e635553305c631d828460bd4593e9da4"
+        },
+        {
+          "path": "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeUtteranceCapturePhase.cs",
+          "sha256": "8e5685023f5417315da36be4830fbc0d332d8d675094188cc5c123022ddf9b28"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "Der Koordinator startet dieselbe Segmentquelle, liest weitere Segmente und übergibt sie zur abschließenden Freigabe. Die auf Hilfsklassen verteilten Aufrufe bedienen einen gemeinsamen Aufnahmelebenszyklus.",
+        "Start, Segmentabruf und Stop bilden den Lebenszyklus einer Aufnahmequelle. Der Koordinator reicht dieselbe Quelle an die jeweilige Phase weiter und stoppt sie im finally. Dass der Aufräumhelfer allein Stop benötigt, ergibt sich aus dieser Aufgabenverteilung."
+      ],
+      "adjudication": "no",
+      "reason": "Separate helpers start and read or stop the same stream. The coordinator arranges both phases, including cleanup. Different method sets alone do not establish independently useful interfaces.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.App.Contracts/Services/IContinuousSegmentStreamSource.cs:8",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeUtteranceCapturePhase.cs:36",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeUtteranceCapturePhase.cs:52",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeListeningTeardown.cs:18",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/LexicalWakeListenerCoordinator.cs:99",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/LexicalWakeListenerCoordinator.cs:214",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/LexicalWakeListenerCoordinator.cs:107",
+        "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/LexicalWakeListenerCoordinator.cs:213"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "sprechen-project",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.App.Contracts.Services.IContinuousSegmentStreamSource",
+          "status": "review",
+          "detail": "Sprechen.VoiceAssistant.WakeRuntime.Dialogs.SpeechAssistant.WakeListeningTeardown and Sprechen.VoiceAssistant.WakeRuntime.Dialogs.SpeechAssistant.WakeUtteranceCapturePhase use disjoint operations. Directly bound interface uses in measurable source; external and dynamic uses are unknown",
+          "evidenceCount": 3,
+          "caseSites": [
+            {
+              "file": "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeListeningTeardown.cs",
+              "lines": [
+                17
+              ],
+              "context": "Sprechen.VoiceAssistant.WakeRuntime.json"
+            },
+            {
+              "file": "src/voice-assistant/Sprechen.VoiceAssistant.WakeRuntime/Dialogs/SpeechAssistant/WakeUtteranceCapturePhase.cs",
+              "lines": [
+                35,
+                51
+              ],
+              "context": "Sprechen.VoiceAssistant.WakeRuntime.json"
+            }
+          ],
+          "consumerCount": 2,
+          "caseConsumers": [
+            {
+              "type": "Sprechen.VoiceAssistant.WakeRuntime.Dialogs.SpeechAssistant.WakeListeningTeardown",
+              "members": [
+                "Sprechen.Speech.App.Contracts.Services.IContinuousSegmentStreamSource.StopListeningAsync(System.Threading.CancellationToken)"
+              ]
+            },
+            {
+              "type": "Sprechen.VoiceAssistant.WakeRuntime.Dialogs.SpeechAssistant.WakeUtteranceCapturePhase",
+              "members": [
+                "Sprechen.Speech.App.Contracts.Services.IContinuousSegmentStreamSource.BeginListeningAsync(Sprechen.Speech.App.Contracts.Services.SpeechCaptureMode, System.Threading.CancellationToken)",
+                "Sprechen.Speech.App.Contracts.Services.IContinuousSegmentStreamSource.CaptureNextSegmentAsync(System.Threading.CancellationToken)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "Test policy for TextDiacriticsNormalizer.cs: Sprechen.Speech.TextNormalization must not reference System.Text",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs",
+          "sha256": "84e016f7c14c0ae237458e207bbf9e7bce693e0a82b0d267381b8be7cc6e7912"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Die Datei importiert System.Text und verwendet dessen NormalizationForm und StringBuilder unmittelbar. Das verletzt die angegebene Testregel.",
+        "TextDiacriticsNormalizer verwendet NormalizationForm und StringBuilder aus dem für diesen Test verbotenen Namespace System.Text."
+      ],
+      "adjudication": "yes",
+      "reason": "StringBuilder and NormalizationForm bind to System.Text within the selected normalizer.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:2",
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:23",
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:24"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "diacritics-System.Text",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.TextNormalization -> System.Text",
+          "status": "violation",
+          "detail": "Static references into the forbidden namespace across 1 selected source type(s)",
+          "evidenceCount": 5,
+          "caseSites": [
+            {
+              "file": "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs",
+              "lines": [
+                23,
+                24,
+                33,
+                36
+              ],
+              "context": "Sprechen.Speech.TextNormalization.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "repository": "sprechen-io/sprechen-io",
+      "case": "Test policy for TextDiacriticsNormalizer.cs: Sprechen.Speech.TextNormalization must not reference System.Net.Http",
+      "files": [
+        {
+          "path": "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs",
+          "sha256": "84e016f7c14c0ae237458e207bbf9e7bce693e0a82b0d267381b8be7cc6e7912"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "Die Methode nutzt String-, Unicode- und Pufferoperationen aus System, System.Globalization und System.Text. Im angegebenen Quelltext gibt es keinen Bezug auf System.Net.Http.",
+        "Der Normalisierer benutzt Zeichenkategorien, StringBuilder und Unicode-Normalisierung. Die geprüfte Datei enthält keinen Bezug zu System.Net.Http."
+      ],
+      "adjudication": "no",
+      "reason": "The same normalizer uses text normalization and character categories. Its code contains no HTTP dependency.",
+      "sourceEvidence": [
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:1",
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:23",
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:28",
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:36",
+        "src/speech/Sprechen.Speech.TextNormalization/TextDiacriticsNormalizer.cs:24"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "diacritics-System.Net.Http",
+      "measurement": "observed",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Sprechen.Speech.TextNormalization -> System.Net.Http",
+          "status": "observed",
+          "detail": "Static references into the forbidden namespace across 1 selected source type(s)",
+          "evidenceCount": 0,
+          "caseSites": []
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "repository": "codemetr/Codemetr.CSharp.Cover",
+      "case": "Test policy for CoverageReportReader.cs: Codemetr.CSharp.Cover must not reference System.Xml.Linq",
+      "files": [
+        {
+          "path": "src/Codemetr.CSharp.Cover/CoverageReportReader.cs",
+          "sha256": "0ff7d5a52f5e24cb5bcc761cc8ebdb76150ba89f3bbb26890256a17be80879c7"
+        }
+      ],
+      "reviewers": [
+        "yes",
+        "yes"
+      ],
+      "reviewerReasons": [
+        "Der Reader importiert System.Xml.Linq und deklariert die Parameter seiner formatabhängigen Lesemethoden als XElement. Damit liegt die untersagte Abhängigkeit vor.",
+        "Der Reader importiert System.Xml.Linq und verwendet dessen XElement unter anderem als Parametertyp der beiden Parser."
+      ],
+      "adjudication": "yes",
+      "reason": "The XML reader loads XDocument and its format-specific readers accept XElement, both in System.Xml.Linq.",
+      "sourceEvidence": [
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:3",
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:25",
+        "src/Codemetr.CSharp.Cover/CoverageReportReader.cs:59"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "cover-xml",
+      "measurement": "signal",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Codemetr.CSharp.Cover -> System.Xml.Linq",
+          "status": "violation",
+          "detail": "Static references into the forbidden namespace across 1 selected source type(s)",
+          "evidenceCount": 31,
+          "caseSites": [
+            {
+              "file": "src/Codemetr.CSharp.Cover/CoverageReportReader.cs",
+              "lines": [
+                16,
+                17,
+                19,
+                20,
+                25,
+                27,
+                29,
+                31,
+                34,
+                36,
+                38,
+                39,
+                59,
+                62,
+                65,
+                66,
+                68,
+                70,
+                71,
+                72,
+                76,
+                77,
+                87,
+                89,
+                90
+              ],
+              "context": "Codemetr.CSharp.Cover.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "repository": "codemetr/Codemetr.CSharp",
+      "case": "Test policy for AnalysisScope.cs: Codemetr.CSharp must not reference Codemetr.CSharp.Tool",
+      "files": [
+        {
+          "path": "src/Codemetr.CSharp/AnalysisScope.cs",
+          "sha256": "1d6dfcbd80fa1ef561b6dbf51f6e96d990d61ea647fbb6af24e9087e068f7a72"
+        }
+      ],
+      "reviewers": [
+        "no",
+        "no"
+      ],
+      "reviewerReasons": [
+        "Die Datei verwendet Collections, Zeichenketten und Baseline- sowie Deklarationstypen ihrer Bibliothek. Der Text enthält keinen Bezug auf Codemetr.CSharp.Tool.",
+        "AnalysisScope verwendet Sammlungen und Bibliothekstypen wie DeclarationIndex und BaselineEntry. In dieser Datei steht kein Verweis auf Codemetr.CSharp.Tool."
+      ],
+      "adjudication": "no",
+      "reason": "The scope class uses library types to decide selection and baseline state. It contains no reference into the tool namespace.",
+      "sourceEvidence": [
+        "src/Codemetr.CSharp/AnalysisScope.cs:1",
+        "src/Codemetr.CSharp/AnalysisScope.cs:22",
+        "src/Codemetr.CSharp/AnalysisScope.cs:45",
+        "src/Codemetr.CSharp/AnalysisScope.cs:51",
+        "src/Codemetr.CSharp/AnalysisScope.cs:79",
+        "src/Codemetr.CSharp/AnalysisScope.cs:13"
+      ],
+      "additionalEvidenceOutsideReportTypes": [],
+      "report": "self-policy-case",
+      "measurement": "observed",
+      "caseFilesOutsideMeasuredTypes": [],
+      "rows": [
+        {
+          "subject": "Codemetr.CSharp -> Codemetr.CSharp.Tool",
+          "status": "observed",
+          "detail": "Static references into the forbidden namespace across 1 selected source type(s)",
+          "evidenceCount": 0,
+          "caseSites": []
+        }
+      ]
+    }
+  ]
+}

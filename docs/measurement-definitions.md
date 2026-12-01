@@ -246,7 +246,10 @@ even when it preserves the token sequences and clone groups.
 
 S uses connected components of implemented instance methods. Two methods that
 use the same own field or explicitly declared instance auto-property are connected,
-including calls made through that member. Only properties from measurable parts
+including calls made through that member. A captured primary-constructor parameter
+used in measured instance methods supplies the same connection in classes and
+structs. A named argument, shadowing parameter or name-only reference supplies
+no state edge. Only properties from measurable parts
 with bodyless accessors and concrete instance storage qualify. Synthesized
 positional record properties, custom accessors and static or inherited properties
 are outside this measurement. The ordinary `cohesion` report measures explicit
@@ -263,3 +266,21 @@ distinct sites. L records a direct unconditional rejection at its declaration,
 including inheritable class and interface defaults, once per rejecting body.
 The behavioral promise and the effect on a real caller require separate review.
 I reports observed consumer sets. D enforces explicit namespace boundaries.
+
+The CLI exposes the scope of each principle in `solidCoverage`. File counts
+use distinct physical paths. Project type counts apply to the supplied
+compilations, including active conditional declarations and measurable partial
+parts. Missing selected input can make the total selected type count unknown.
+`bindingComplete` concerns the compiler inputs and measured parts. Review,
+violation and unavailable counts describe the rows produced within that scope.
+A syntactically complete project can contain a contract whose behavioral intent
+requires independent review.
+
+Use `SolidAnalysis.AnalyzeDetailed` for the per-principle scope and named project
+compilations. Ordinary metrics use the source context on both code paths.
+The library caller supplies full-root intent for a whole-repository D verdict.
+
+The [17-case calibration](../specs/020-solid-project-evidence/calibration.md)
+pairs actual project observations with independent source reviews. It includes
+signals in a visitor and a recording lifecycle, and a missed case where baseline
+policy and path selection share state in the same class.
