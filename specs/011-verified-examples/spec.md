@@ -2,7 +2,7 @@
 
 - **Feature branch** `011-verified-examples`
 - **Owner** Alexander Bleissem
-- **Status** In progress
+- **Status** Implemented
 
 ## User scenarios
 
