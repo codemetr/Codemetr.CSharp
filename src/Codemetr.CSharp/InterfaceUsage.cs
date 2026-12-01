@@ -91,12 +91,31 @@ internal static class InterfaceUsage
 
     static IEnumerable<string> AccessKinds(IOperation? operation)
     {
-        if (operation is not IPropertyReferenceOperation { Property.ReturnsByRef: false, Property.ReturnsByRefReadonly: false })
-            return operation is IPropertyReferenceOperation ? ["get "] : [""];
-        while (operation.Parent is IParenthesizedOperation or ITupleOperation) operation = operation.Parent;
-        if (operation.Parent is IIncrementOrDecrementOperation) return ["get ", "set "];
+        if (operation is not IPropertyReferenceOperation property)
+        {
+            return [""];
+        }
+        if (property.Property.ReturnsByRef || property.Property.ReturnsByRefReadonly)
+        {
+            return ["get "];
+        }
+
+        while (operation.Parent is IParenthesizedOperation or ITupleOperation)
+        {
+            operation = operation.Parent;
+        }
+        if (operation.Parent is IIncrementOrDecrementOperation)
+        {
+            return ["get ", "set "];
+        }
         if (operation.Parent is IAssignmentOperation assignment && assignment.Target == operation)
-            return assignment is ICompoundAssignmentOperation or ICoalesceAssignmentOperation ? ["get ", "set "] : ["set "];
+        {
+            if (assignment is ICompoundAssignmentOperation or ICoalesceAssignmentOperation)
+            {
+                return ["get ", "set "];
+            }
+            return ["set "];
+        }
         return ["get "];
     }
 

@@ -300,13 +300,15 @@ selected sites with unresolved inputs or case labels. A source-only run can
 still bind a valid name to a different project’s type when projects share a
 namespace or import. For decisions about those sites, use project inputs.
 
-For project-bound results, use the capture script from this repository on a trusted
-SDK project. It builds the chosen configuration, runs its compiler and generators,
+For project-bound results, run the capture target from this repository with the trusted
+project's .NET SDK. It builds the chosen configuration, runs its compiler and generators,
 and writes the arguments and generated-source paths for Codemetr. For a multi-target
-project, choose one target framework with `--framework`.
+project, choose one target framework with `-p:CaptureFramework=net10.0`.
+Run the commands from the checkout being measured so its SDK selection applies.
 
 ```bash
-python3 scripts/capture-solid-project.py src/App/App.csproj --output app.json
+dotnet msbuild /path/to/Codemetr.CSharp/scripts/capture-solid-project.proj \
+  "-p:CaptureProject=$PWD/src/App/App.csproj" "-p:CaptureOutput=$PWD/app.json"
 codemetr-csharp analyze src/App --root . --solid --project-context app.json
 ```
 
@@ -321,7 +323,7 @@ Choose one capture option per run. Ordinary metrics and top-level completeness
 describe the source compilation.
 Pass the physical path of a linked source file to select it outside the analysis root.
 
-Keep the checkout, references, and generated files under the project's intermediate
+Keep the checkout, references and generated files in the project's intermediate
 output directory available until analysis finishes. Recapture after a build or
 input change. The CLI can also read existing MSBuild JSON captures containing
 `MSBuildProjectDirectory`, `AssemblyName` and `CscCommandLineArgs`. Such captures

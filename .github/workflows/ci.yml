@@ -21,7 +21,7 @@ jobs:
       - run: dotnet build -c Release --no-restore -p:ContinuousIntegrationBuild=true
       - run: dotnet test -c Release --no-build
       - name: Verify project capture with source generators
-        run: python3 tests/test_capture_solid_project.py
+        run: bash tests/test-capture-solid-project.sh
       - run: dotnet pack -c Release --no-build -o artifacts
       - name: Guard own sources
         run: bash scripts/check-metrics.sh

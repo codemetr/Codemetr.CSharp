@@ -1,0 +1,96 @@
+<Project DefaultTargets="Capture" TreatAsLocalProperty="ProjectPath;OutputPath;ProjectDirectory;Frameworks;Chosen;GeneratedRoot">
+  <PropertyGroup>
+    <GeneratedRoot />
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+  </PropertyGroup>
+
+  <UsingTask TaskName="WriteSolidCapture" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <OutputPath ParameterType="System.String" Required="true" />
+      <ProjectDirectory ParameterType="System.String" Required="true" />
+      <AssemblyName ParameterType="System.String" Required="true" />
+      <Framework ParameterType="System.String" Required="true" />
+      <Configuration ParameterType="System.String" Required="true" />
+      <Arguments ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Xml.Linq" />
+      <Using Namespace="System.Runtime.Serialization.Json" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var properties = new XElement("Properties", new XAttribute("type", "object"),
+            new XElement("MSBuildProjectDirectory", ProjectDirectory), new XElement("AssemblyName", AssemblyName),
+            new XElement("TargetFramework", Framework), new XElement("Configuration", Configuration));
+        var arguments = new XElement("CscCommandLineArgs", new XAttribute("type", "array"),
+            Arguments.Select(arg => new XElement("item", new XAttribute("type", "object"), new XElement("Identity", arg.ItemSpec))));
+        var document = new XElement("root", new XAttribute("type", "object"), properties,
+            new XElement("Items", new XAttribute("type", "object"), arguments));
+        var directory = Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+        var temporary = Path.Combine(directory.FullName, Guid.NewGuid().ToString("N") + ".tmp");
+        try {
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var writer = JsonReaderWriterFactory.CreateJsonWriter(stream, System.Text.Encoding.UTF8))
+                document.WriteTo(writer);
+            try { File.Move(temporary, OutputPath); }
+            catch (IOException) when (File.Exists(OutputPath)) { File.Replace(temporary, OutputPath, null); }
+        }
+        finally { File.Delete(temporary); }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="Capture">
+    <Error Condition="'$(CaptureProject)' == '' or '$(CaptureOutput)' == ''" Text="Set CaptureProject and CaptureOutput." />
+    <PropertyGroup>
+      <ProjectPath>$([MSBuild]::NormalizePath('$(MSBuildStartupDirectory)', '$(CaptureProject)'))</ProjectPath>
+      <OutputPath>$([MSBuild]::NormalizePath('$(MSBuildStartupDirectory)', '$(CaptureOutput)'))</OutputPath>
+      <ProjectDirectory>$([System.IO.Path]::GetDirectoryName('$(ProjectPath)'))</ProjectDirectory>
+    </PropertyGroup>
+    <Error Condition="'$([System.IO.Path]::GetExtension($(ProjectPath)))' != '.csproj' or '$([System.IO.Path]::GetExtension($(OutputPath)))' != '.json'"
+           Text="CaptureProject must name a C# project and CaptureOutput a JSON file." />
+    <!-- Restore recursively, then build normally before collecting arguments from this project alone. -->
+    <MSBuild Projects="$(ProjectPath)" Targets="Restore" Properties="Configuration=$(Configuration)" />
+    <MSBuild Projects="$(ProjectPath)" Targets="GetTargetFrameworks" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="Inspected" />
+    </MSBuild>
+    <PropertyGroup><Frameworks>@(Inspected->'%(TargetFrameworks)')</Frameworks></PropertyGroup>
+    <ItemGroup><Allowed Include="$(Frameworks)" /></ItemGroup>
+    <PropertyGroup>
+      <Chosen>$(CaptureFramework)</Chosen>
+      <Chosen Condition="'$(Chosen)' == '' and @(Allowed->Count()) == 1">@(Allowed)</Chosen>
+    </PropertyGroup>
+    <Error Condition="'$(Chosen)' == '' or ! $([System.String]::Copy(';$(Frameworks);').Contains(';$(Chosen);'))"
+           Text="Set CaptureFramework to one declared target framework from $(Frameworks)." />
+    <MSBuild Projects="$(ProjectPath)" Targets="Build;BuiltProjectOutputGroup" Properties="Configuration=$(Configuration);TargetFramework=$(Chosen)">
+      <Output TaskParameter="TargetOutputs" ItemName="BuildProducts" />
+    </MSBuild>
+    <ItemGroup>
+      <AssemblyFile Include="@(BuildProducts)" Condition="'%(BuildProducts.MSBuildSourceTargetName)' == 'BuiltProjectOutputGroup' and '%(BuildProducts.IsKeyOutput)' == 'true'" />
+    </ItemGroup>
+    <Error Condition="@(AssemblyFile->Count()) != 1" Text="Expected one intermediate C# assembly in the project build outputs." />
+    <GetAssemblyIdentity AssemblyFiles="@(AssemblyFile)"><Output TaskParameter="Assemblies" ItemName="Identity" /></GetAssemblyIdentity>
+    <PropertyGroup>
+      <GeneratedRoot>@(AssemblyFile->'%(RootDir)%(Directory)')codemetr/$([System.Guid]::NewGuid())</GeneratedRoot>
+    </PropertyGroup>
+    <MakeDir Directories="$(GeneratedRoot)" />
+    <!-- A unique missing CoreCompile output forces the real compiler and generators on warm builds. -->
+    <MSBuild Projects="$(ProjectPath)" Targets="Compile;CoreCompile"
+             Properties="Configuration=$(Configuration);TargetFramework=$(Chosen);BuildProjectReferences=false;ProvideCommandLineArgs=true;EmitCompilerGeneratedFiles=true;CompilerGeneratedFilesOutputPath=$(GeneratedRoot);NonExistentFile=$(GeneratedRoot)/missing">
+      <Output TaskParameter="TargetOutputs" ItemName="Outputs" />
+    </MSBuild>
+    <ItemGroup>
+      <Arguments Include="@(Outputs)" Condition="'%(Outputs.MSBuildSourceTargetName)' == 'CoreCompile'" />
+      <Generated Include="$(GeneratedRoot)/**/*.cs" />
+    </ItemGroup>
+    <Error Condition="'@(Arguments)' == ''" Text="CoreCompile returned no C# compiler arguments." />
+    <RemoveDir Directories="$(GeneratedRoot)" Condition="'@(Generated)' == ''" />
+    <WriteSolidCapture OutputPath="$(OutputPath)" ProjectDirectory="$(ProjectDirectory)"
+                       AssemblyName="@(Identity->'%(Name)')" Framework="$(Chosen)" Configuration="$(Configuration)"
+                       Arguments="@(Arguments);@(Generated)" />
+    <Message Importance="High" Text="Captured $(ProjectPath) ($(Chosen), $(Configuration)) in $(OutputPath)." />
+    <OnError ExecuteTargets="RemovePartialCapture" />
+  </Target>
+
+  <Target Name="RemovePartialCapture" Condition="'$(GeneratedRoot)' != ''"><RemoveDir Directories="$(GeneratedRoot)" /></Target>
+</Project>

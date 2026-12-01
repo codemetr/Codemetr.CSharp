@@ -18,7 +18,7 @@
   },
   "reportContexts": {
     "sprechen-project": {
-      "sha256": "d3660a22b7fbd723ebc4fa519fec885fcf7938c1edd1014adfdbe02c11006ecf",
+      "sha256": "db2683af4e4690f47325bfa042b91accd38154333daab0f180b18b8282e46437",
       "captures": [
         "Sprechen.Common.Cqrs.json",
         "Sprechen.Service.json",
@@ -117,7 +117,7 @@
       }
     },
     "cover-project": {
-      "sha256": "2153818c69ca03d483b2f98f34d9689a4b872b80ea42c07cd21c32a56c47898c",
+      "sha256": "b5346c7a49b5527d8e9fd39047e7e4065ea4651552db95ed038787d8dc487e31",
       "captures": [
         "Codemetr.CSharp.Cover.Tool.json",
         "Codemetr.CSharp.Cover.json"
@@ -190,7 +190,7 @@
       }
     },
     "cover-xml": {
-      "sha256": "54de03bec258d5f6e1b2ee083eca549ab562b9e16531299a7889eaa582d25a00",
+      "sha256": "ee163d461554adc4e5aae400d4d31f9a06bf01af419ac8d6971ae19acc2fbeb7",
       "captures": [
         "Codemetr.CSharp.Cover.Tool.json",
         "Codemetr.CSharp.Cover.json"
