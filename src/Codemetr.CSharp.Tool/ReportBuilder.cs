@@ -34,7 +34,6 @@ internal static class ReportBuilder
             Hotspots(result.Types, request.Top), includeTypes ? result.Types : null, written, warnings.Count > 0 ? warnings : null, includeTypes ? result.WholeTypes : null, result.Completeness,
             result.Dependencies, result.Cohesion) {
                 MemberHotspots = MemberHotspots.Build(result.Types, request.Top),
-                Solid = request.Solid is null ? null : new Dictionary<string, IReadOnlyList<SolidObservation>> { ["s"] = SolidAnalysis.Responsibility(result) },
             };
     }
 

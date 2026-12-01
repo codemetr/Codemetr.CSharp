@@ -28,6 +28,11 @@ public static class CodeAnalyzer
     /// <summary>Analyses with explicit exclusions for logical partial-type measurements; excluded parts stay context only.</summary>
     public static AnalysisResult Analyze(IReadOnlyList<SourceDocument> documents, IReadOnlyList<SourceDocument>? context,
         string? typeQuery, CancellationToken cancellationToken, IReadOnlyCollection<string> excluded)
+        => AnalyzeCore(documents, context, typeQuery, cancellationToken, excluded, null);
+
+    internal static AnalysisResult AnalyzeCore(IReadOnlyList<SourceDocument> documents, IReadOnlyList<SourceDocument>? context,
+        string? typeQuery, CancellationToken cancellationToken, IReadOnlyCollection<string> excluded,
+        Action<CSharpCompilation, AnalysisResult>? observe)
     {
         ArgumentNullException.ThrowIfNull(documents);
         var errors = new List<ParseError>();
@@ -81,7 +86,9 @@ public static class CodeAnalyzer
             types.OrderBy(type => type.Metrics.File, StringComparer.Ordinal).ThenBy(type => type.Start).Select(type => type.Metrics).ToArray(),
             errors, documents.Count) { Warnings = duplicates.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Concat(InactiveWarning(inactive)).ToArray(),
             FilesWithInactiveCode = inactive.Order(StringComparer.Ordinal).ToArray() };
-        return AnalysisEnrichment.Apply(compilation, result, excluded, typeQuery, cancellationToken);
+        var analysis = AnalysisEnrichment.Apply(compilation, result, excluded, typeQuery, cancellationToken);
+        observe?.Invoke(compilation, analysis);
+        return analysis;
     }
 
     // Roslyn merges a type declared twice (not as partial parts) into one symbol with several declarations,
