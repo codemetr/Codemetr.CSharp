@@ -1,9 +1,39 @@
-# Logical types and advisory metrics
+# Measurement definitions
 
-These additions do not change existing rule ids, JSON `types` declaration rows or
-baseline keys. New JSON fields are additive under report schema 1. These features are available in tool 0.1.0. The pinned 0.0.1 self guard does not
-contain these additions; regression tests exercise the 0.1.0 implementation
-separately from that published self guard.
+The CLI measures C# source with Roslyn. Use these definitions to interpret a
+[report](analyze.md#read-the-report) or choose
+[guard thresholds](configuration.md#rule-defaults).
+
+## Declaration and member metrics
+
+Each type declaration is measured on its own, nested types included. Members belong to the
+type that declares them and carry their parameter types, so overloads stay apart (`Save(Order)`,
+`.ctor(int, string)`, `Total.get`). Local functions are separate members
+(`Method(int).Local(string)`), lambdas count toward the member that contains them.
+
+| Metric | Level | Definition |
+| --- | --- | --- |
+| Cyclomatic complexity | member | 1 + `if`, loops, `catch`, `case` labels other than `default`, switch arms other than unguarded discard or `var` patterns, `?:`, `?.`, `&&`, `\|\|`, `??`, `??=`, `when` guards and catch filters, `and`/`or` patterns |
+| Nesting depth | member | deepest control-flow nesting; body statements are depth 0, `else if` stays flat |
+| Parameters | member | declared parameters |
+| Maintainability index | type | `max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171)`, V = Halstead volume (token approximation), CC = sum of member complexities, LOC = lines with code tokens other than braces |
+| Class coupling | type | distinct types referenced by the type's own code: declarations, `new`, attributes, static and extension calls, and the receiver type of instance member access. Types with a C# keyword (`int`, `string`, `object`, ...), `Nullable<T>`, tuples, type parameters, `nameof` operands and the type itself do not count; framework types such as `IEnumerable<T>` or `DateTime` do. The report lists the names. |
+| Depth of inheritance | class | base classes above the class, `System.Object` excluded |
+| Size and surface | type | line span, constructor arity (classes only), public methods, instance fields |
+
+Coupling and inheritance are resolved with a semantic model over selected files and the configured [compilation context](configuration.md#measurement-scope) plus the running .NET platform. The source compilation loads no project or package references. Unresolved
+references can still count and appear with a leading `?`, for example `?BackgroundService`.
+An unresolved base class counts as one level, unless its name follows the interface convention
+(`I` + upper-case letter). A type declared twice in the context (not as `partial`) is reported in
+`warnings`, because Roslyn merges such declarations and their metrics mix.
+
+Top-level statements appear as a type named `Program` with kind `top-level`.
+C# 14 extension blocks count as members of their static class, with names
+such as `extension(string).Name()`. Field and property initializers, including
+lambdas assigned to fields, are outside the executable-member inventory.
+Line span, logical line counts and maintainability index depend on source
+layout. Compare maintainability values within one codebase using the same
+measurement settings.
 
 ## Whole partial types and guard admission
 
@@ -50,8 +80,8 @@ unmeasured declarations cannot safely be attributed to any selected type. This
 avoids guessing identities from malformed or disabled source text.
 Semantic errors are advisory because project/package references are unavailable.
 An empty unresolved list is not a claim of project completeness. `summary.skipped`
-continues to count generated/excluded selected files. Future project-aware
-resolution must be a separately specified change, not namespace guessing.
+counts generated or excluded selected files. For build-specific SOLID evidence,
+see [project capture](solid-observations.md#bind-observations-to-a-build).
 
 ## Directed dependencies and cycles
 
@@ -129,18 +159,6 @@ appear to be a final success. Unknown statuses/versions, duplicate ids and malfo
 JSON fail with input exit 2. Imported scores are advisory and cannot change the
 static guard verdict. Equivalent mutants, timeouts and report selection still
 require interpretation; the importer does not establish test quality by itself.
-
-## Self guard
-
-Run `bash scripts/check-metrics.sh` under the workspace's capped runner locally.
-The script restores the pinned 0.0.1 tool from an official-NuGet-only configuration
-and checks every production source with existing default thresholds, without a
-baseline or relaxed overrides. Both CI and release use this same published guard.
-Candidate unit/CLI regression tests test new algorithms; they do not replace it.
-A future consumer upgrade requires publishing a new immutable package version
-through the normal passing PR and release procedure. No consumers are switched
-to an unpublished development build.
-
 
 ## Member size
 
@@ -243,6 +261,8 @@ there are no eligible lines. Formatting can change this line-based percentage
 even when it preserves the token sequences and clone groups.
 
 ## SOLID evidence scope
+
+The [SOLID observations on `main`](solid-observations.md) require a source checkout.
 
 S uses connected components of implemented instance methods. Two methods that
 use the same own field or explicitly declared instance auto-property are connected,
