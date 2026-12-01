@@ -30,11 +30,25 @@ internal static class AdvisoryTextReport
         foreach (var cohesion in report.Cohesion ?? [])
             if (cohesion.Applicable && cohesion.Groups.Count > 1)
                 output.WriteLine($"Cohesion {cohesion.Type}: {cohesion.Groups.Count} disconnected instance-method groups (advisory)");
+        if (report.Solid is { } solid) WriteSolid(solid, output);
         if (report.Duplication is { } duplication)
             WriteDuplication(duplication, output);
         if (report.Mutation is { } mutation)
             output.WriteLine($"Imported mutation score: {mutation.Score?.ToString("F2", CultureInfo.InvariantCulture) ?? "unavailable"}; "
                 + $"detected {mutation.Detected}, undetected {mutation.Undetected}, excluded/pending {mutation.Excluded}; SHA256 {mutation.Sha256}; {mutation.Scope}");
+    }
+
+    static void WriteSolid(IReadOnlyDictionary<string, IReadOnlyList<SolidObservation>> solid, TextWriter output)
+    {
+        foreach (var (principle, rows) in solid)
+        {
+            output.WriteLine($"SOLID {principle.ToUpperInvariant()}: {rows.Count} observation(s)");
+            foreach (var row in rows)
+            {
+                output.WriteLine($"  {row.Subject} [{row.Status}]: {row.Detail}");
+                foreach (var site in row.Evidence) output.WriteLine($"    {site.File}:{site.Line} {site.Description}");
+            }
+        }
     }
 
     static void WriteDuplication(DuplicationResult result, TextWriter output)

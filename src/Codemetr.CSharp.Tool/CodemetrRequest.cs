@@ -12,6 +12,7 @@ internal sealed record CodemetrRequest
     public string? Type { get; init; }
     public string? ConfigPath { get; init; }
     public string? BaselinePath { get; init; }
+    public string? Solid { get; init; }
     public bool IncludeMetrics { get; init; }
     public string? MutationReport { get; init; }
     public int? DuplicationMinimumTokens { get; init; }
