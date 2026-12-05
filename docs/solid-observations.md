@@ -2,7 +2,7 @@
 
 Tool 0.5.0 adds opt-in SOLID observations. See the [quick start](../README.md#quick-start)
 for installation. The existing [static metrics and dependency graphs](measurement-definitions.md)
-are available alongside SOLID evidence.
+are available alongside SOLID evidence. The [runnable archive example](../examples/solid/README.md) walks through compiler capture, all five observations and a failing boundary gate.
 
 ## Choose a principle
 

@@ -30,7 +30,7 @@ input or tool error.
 - [Configure rules and analysis scope](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/configuration.md) for thresholds, overrides, exclusions and partial types.
 - [Run a CI gate and maintain a baseline](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/quality-gate.md) for gradual adoption and checking changed files.
 - [Measurement definitions](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/measurement-definitions.md) for formulas, supported syntax and analysis limits.
-- [Runnable examples](https://github.com/codemetr/Codemetr.CSharp/blob/main/examples/README.md) for whole partial types, member size and duplication.
+- [Runnable examples](https://github.com/codemetr/Codemetr.CSharp/blob/main/examples/README.md) for whole partial types, member size, duplication and a compiler-bound SOLID guard.
 - [Review SOLID design evidence](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/solid-observations.md) for opt-in source and project observations.
 - [Use the analysis library](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/library.md) for direct C# calls.
 

@@ -1,6 +1,6 @@
 # Duplication example
 
-Use the [example setup](../README.md) for the published tool 0.4.1. Run these
+Use the [example setup](../README.md) for the published tool 0.5.0. Run these
 commands from the Codemetr.CSharp repository root.
 
 ```bash

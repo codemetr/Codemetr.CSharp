@@ -1,0 +1,5 @@
+{
+  "dependencyBoundaries": [
+    { "fromNamespace": "Archive.Domain", "forbiddenNamespace": "Archive.Storage" }
+  ]
+}

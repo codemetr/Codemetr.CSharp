@@ -1,11 +1,11 @@
 # Inspect the published measurements
 
-Use .NET 10 and the published `Codemetr.CSharp.Tool` **0.4.1**. From the
+Use .NET 10 and the published `Codemetr.CSharp.Tool` **0.5.0**. From the
 repository root, install the example tool in a temporary directory.
 
 ```bash
 tool_dir="$(mktemp -d)"
-dotnet tool install Codemetr.CSharp.Tool --version 0.4.1 --tool-path "$tool_dir"
+dotnet tool install Codemetr.CSharp.Tool --version 0.5.0 --tool-path "$tool_dir"
 export PATH="$tool_dir:$PATH"
 codemetr-csharp --version
 ```
@@ -61,3 +61,4 @@ proven good. See [precise definitions](../docs/measurement-definitions.md).
   opt-in limits for body code lines and statements.
 - [Duplication](duplication/README.md) shows line counts over the sample
   and over a file selection with a matching peer outside the selection.
+- [SOLID](solid/README.md) compiles a small archive project, reports S, O, L and I review findings, and enforces a namespace boundary with D.
