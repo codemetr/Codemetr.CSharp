@@ -148,6 +148,85 @@ public sealed partial class ArchitectureCompareCliTests
         AssertLocation(edge, "Use.cs", 3);
     }
 
+    [Theory]
+    [InlineData("ref var result = ref GetRef(); return result;", true)]
+    [InlineData("ref var result = ref GetRef(42); return result;", false)]
+    [InlineData("scoped ref var result = ref GetRef(); return result;", true)]
+    [InlineData("scoped ref var result = ref GetRef(42); return result;", false)]
+    [InlineData("ref readonly var result = ref GetRef(); return result;", true)]
+    [InlineData("ref readonly var result = ref GetRef(42); return result;", false)]
+    [InlineData("foreach (ref var result in GetSpan()) return result; return new object();", true)]
+    [InlineData("foreach (ref var result in GetSpan(42)) return result; return new object();", false)]
+    public async Task WrappedImplicitTypeRequiresABoundInferenceSource(string body, bool valid)
+    {
+        using var before = new TempDirectory();
+        using var after = new TempDirectory();
+        WriteWrappedVarFixture(before, "return new object();");
+        WriteWrappedVarFixture(after, body);
+
+        using var result = await CompareJson(before, after);
+        var root = result.RootElement;
+        var errors = CompilationErrorIds(root);
+        if (valid)
+        {
+            Assert.Empty(errors);
+            AssertWrappedVarEdge(root);
+        }
+        else
+        {
+            Assert.Contains(errors, id => id.GetString() == "CS1501");
+            Assert.Empty(root.GetProperty("layerEdges").EnumerateArray());
+        }
+    }
+
+    [Fact]
+    public async Task WrappedExplicitVarAliasSuppliesEvidenceWithAFailedInitializer()
+    {
+        using var before = new TempDirectory();
+        using var after = new TempDirectory();
+        WriteWrappedVarFixture(before, "return new object();");
+        WriteWrappedVarFixture(after, "ref var result = ref GetRef(42); return result;", "using var = Data.Store;");
+
+        using var result = await CompareJson(before, after);
+        var root = result.RootElement;
+        Assert.Contains(CompilationErrorIds(root), id => id.GetString() == "CS1501");
+        AssertWrappedVarEdge(root);
+    }
+
+    static void WriteWrappedVarFixture(TempDirectory tree, string body, string alias = "")
+    {
+        tree.Write("codemetr.json", """{"exclude":["Support/Factory.cs"]}""");
+        tree.Write("Store.cs", "namespace Data; class Store { }");
+        tree.Write("Support/Factory.cs", """
+            namespace Support;
+            static class Factory
+            {
+                static Data.Store store = new();
+                static Data.Store[] items = [store];
+                public static ref Data.Store GetRef() => ref store;
+                public static System.Span<Data.Store> GetSpan() => items;
+            }
+            """);
+        tree.Write("Use.cs", $$"""
+            using static Support.Factory; {{alias}}
+            namespace Client;
+            class Use { object Run() {
+                {{body}}
+            } }
+            """);
+    }
+
+    static JsonElement.ArrayEnumerator CompilationErrorIds(JsonElement result) =>
+        result.GetProperty("after").GetProperty("completeness").GetProperty("compilationErrorIds").EnumerateArray();
+
+    static void AssertWrappedVarEdge(JsonElement result)
+    {
+        var edge = Assert.Single(result.GetProperty("layerEdges").EnumerateArray());
+        Assert.True(Targets(edge, "Client.Use", "Data.Store"));
+        Assert.True(edge.GetProperty("newRelationship").GetBoolean());
+        AssertLocation(edge, "Use.cs", 4);
+    }
+
     [Fact]
     public async Task ValidImplicitTypeCanBeTheOnlyReferenceToTheTarget()
     {

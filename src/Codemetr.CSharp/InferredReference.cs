@@ -10,21 +10,24 @@ internal static class InferredReference
     public static bool HasValidBinding(SimpleNameSyntax name, INamedTypeSymbol target, SemanticModel model)
     {
         if (name is not IdentifierNameSyntax { IsVar: true } identifier
-            || !IsInferenceType(identifier) || IsExplicitType(identifier, target, model))
+            || InferenceSite(identifier) is not { } site || IsExplicitType(identifier, target, model))
             return true;
 
         // GetSymbolInfo on var can expose a recovered type even when inference's expression failed.
-        var expression = InferenceSource(identifier, model);
+        var expression = InferenceSource(site, model);
+        if (expression is RefExpressionSyntax reference) expression = reference.Expression;
         return expression is not null && model.GetOperation(expression) is { } operation
             && !operation.DescendantsAndSelf().Any(part => part.Kind == OperationKind.Invalid);
     }
 
-    static bool IsInferenceType(IdentifierNameSyntax name) => name.Parent switch
+    static SyntaxNode? InferenceSite(TypeSyntax type) => type.Parent switch
     {
-        VariableDeclarationSyntax declaration => declaration.Type == name,
-        ForEachStatementSyntax loop => loop.Type == name,
-        DeclarationExpressionSyntax declaration => declaration.Type == name,
-        _ => false,
+        RefTypeSyntax reference when reference.Type == type => InferenceSite(reference),
+        ScopedTypeSyntax scoped when scoped.Type == type => InferenceSite(scoped),
+        VariableDeclarationSyntax declaration when declaration.Type == type => declaration,
+        ForEachStatementSyntax loop when loop.Type == type => loop,
+        DeclarationExpressionSyntax declaration when declaration.Type == type => declaration,
+        _ => null,
     };
 
     static bool IsExplicitType(IdentifierNameSyntax name, INamedTypeSymbol target, SemanticModel model) =>
@@ -32,7 +35,7 @@ internal static class InferredReference
             && model.LookupNamespacesAndTypes(name.SpanStart, name: "var")
                 .Any(symbol => SymbolEqualityComparer.Default.Equals(target, symbol)));
 
-    static SyntaxNode? InferenceSource(IdentifierNameSyntax name, SemanticModel model) => name.Parent switch
+    static SyntaxNode? InferenceSource(SyntaxNode site, SemanticModel model) => site switch
     {
         VariableDeclarationSyntax { Variables: [{ Initializer.Value: { } value }] } => value,
         ForEachStatementSyntax loop when model.GetForEachStatementInfo(loop).GetEnumeratorMethod is not null => loop.Expression,

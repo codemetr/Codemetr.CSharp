@@ -63,3 +63,30 @@ both JSON reports are in the independent review evidence directory
 type node before checking inference recovery. The existing alias and explicit
 type binding checks still apply within those sites. See the [regression and
 verification results](tasks.md#cm31-04-follow-up).
+
+### CM31-05 follow-up
+
+The independent paired fixtures under
+`codemetr-edge-evidence-check-20261206-UfVDO9` show the same
+`Client.Use -> Data.Store` edge at `Use.cs:4` in successful and failed
+`ref var` and `scoped ref var` cases at
+`6a15109f65a0a9b5c0ccb62ccb9e1e58a852558d`. The two failed cases also
+report `CS1501` for `GetRef(42)`. The excluded factory participates
+in binding, so the call's owner cannot establish that measured edge.
+
+Follow the inner type through `ref` and `scoped` only when it is the
+wrapper's type child. Keep the declaration type-slot check and explicit
+alias handling. For a by-reference initializer, inspect the operation of
+the operand of `ref`. For foreach, inspect the collection expression
+through the existing binding check. This validates the operation that
+supplies the inferred type. Diagnostics about the surrounding declaration
+or use can still occur independently of that operation.
+
+T019 covers the four frozen inputs, `ref readonly`, ref foreach and a
+wrapped explicit alias. It also reruns the earlier inference and binding
+regressions and the Release and published-tool checks.
+
+**CM31-05 resolved in T019.** Compare follows the wrappers to the
+declaration's inference site and checks the existing operation rules
+there. The physical evidence still comes from the original type name.
+See the [paired replays and regression results](tasks.md#cm31-05-follow-up).

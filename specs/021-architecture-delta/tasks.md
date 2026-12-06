@@ -100,3 +100,42 @@ All 28 architecture compare cases passed, including the original 24 review
 cases, and all 257 Release tests passed. Locked restore, Release build,
 generator project capture and local packing passed. The pinned published
 Codemetr 0.0.1 passed the full source check, diff check and help smoke test.
+
+## CM31-05 follow-up
+
+| Task | Finding | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T019 | CM31-05 | P2 | Alexander Bleissem | Valid wrapped inference supplies `Client.Use -> Data.Store` at `Use.cs:4`. Failed inference retains `CS1501` and supplies no edge. Ref readonly, ref foreach, a wrapped explicit alias and existing regressions pass. |
+
+T019 is complete. The four frozen fixture directories in
+`codemetr-edge-evidence-check-20261206-UfVDO9` are `implicit-ref-var`,
+`recovered-ref-var`, `implicit-scoped-ref-var` and
+`recovered-scoped-ref-var`. The SHA-256 of their combined
+`sha256sum` listing in ordinal path order is
+`1d8e9143a22f7779b29c17d281f8d4ed0f7954f3681b2dcd9b0b30cd9e6d184f`.
+
+A fresh Release build of `6a15109f65a0a9b5c0ccb62ccb9e1e58a852558d`
+reproduced the four reports. Both invalid inputs had the same edge as
+their valid counterparts, plus `CS1501`. The four invalid forms in the
+[new CLI regressions](../../tests/Codemetr.CSharp.Tests/ArchitectureCompareEvidenceTests.cs)
+failed on that implementation. The four valid forms and the wrapped
+explicit alias passed.
+
+All nine regressions passed with the correction. Both frozen valid
+reports matched byte-for-byte, with `Client.Use -> Data.Store` at
+`Use.cs:4`. Both frozen invalid reports retained `CS1501` and had empty
+layer edge lists. The additional `ref readonly var` and span ref foreach
+pairs showed the same behavior. The wrapped explicit alias retained its
+edge and the initializer's `CS1501`, since the alias supplies the type
+independently.
+
+The earlier implicit-only, array and span foreach, deconstruction, and
+bound method CLI reports matched byte-for-byte. The existing suite also
+covered ordinary failed inference, out arguments, and a bound property
+named `var`. Ordinary analyze and check JSON and text matched the prior
+head on the failed `scoped ref var` input.
+
+Locked restore, Release build, all 37 architecture comparison tests and
+all 266 Release tests passed. Generator project capture and local packing
+passed. The pinned published Codemetr 0.0.1 passed the full source check,
+diff check and help smoke test.
