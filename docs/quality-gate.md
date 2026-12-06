@@ -5,7 +5,7 @@ these commands from the repository root. Create a manifest if you need one.
 
 ```bash
 dotnet new tool-manifest
-dotnet tool install Codemetr.CSharp.Tool --version 0.5.0
+dotnet tool install Codemetr.CSharp.Tool --version 0.6.0
 dotnet tool run codemetr-csharp -- check
 ```
 
