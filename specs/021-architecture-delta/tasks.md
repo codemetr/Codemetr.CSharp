@@ -36,3 +36,43 @@ The CLI replay identified the new `C.End -> A.Start` edge at `C/End.cs:4` and th
 | T015 | CM31-02 | P2 | Alexander Bleissem | Failed and ambiguous inference contributes no edge. A later bound reference and a valid implicit-only reference retain their locations. |
 | T016 | CM31-03 | P2 | Alexander Bleissem | Both graph projections explain a merge with gained members, including a connector that must revisit an articulation vertex. |
 | T017 | CM31-01, CM31-02, CM31-03 | P1 | Alexander Bleissem | Record red and green evidence, output compatibility, representative runtime cost and the existing verification gates. |
+
+All four tasks are complete. The same 24 comparison cases produced 10 expected
+failures at `5028707409f5749730b6c2a0a09a7e7ba7feaa7b` and passed at
+`8cd5e272ef7c1de32f717f7e659d68c77589db3f`. The assertions are in
+[ArchitectureCompareEvidenceTests.cs](../../tests/Codemetr.CSharp.Tests/ArchitectureCompareEvidenceTests.cs).
+
+- **T014.** `ExcludedNamesakeDoesNotCreateAMeasuredEdgeOrCycle`,
+  `ARealFileLocalReferenceIsNewDespiteEarlierReferencesToAnExcludedNamesake`
+  and `InferenceFromPlatformNamesakeDoesNotEstablishALocalEdge` failed before and
+  passed after. The genuine file-local edge is new at `Z.cs:2` even with the
+  earlier context reference in both snapshots. Generic base, receiver and
+  reduced extension references also passed.
+- **T015.** `FailedInferenceAloneDoesNotEstablishAnEdge`,
+  `RecoveredInferenceDoesNotPreemptALaterBoundReference` and
+  `ImplicitBindingChecksTheForeachSourceAndOutCall` exercise recovered types
+  and retained diagnostics. The mixed fixture selects `Use.cs:5`.
+  `ValidImplicitTypeCanBeTheOnlyReferenceToTheTarget` and the successful
+  foreach and out cases confirm independent implicit evidence stays eligible.
+- **T016.** Both cases of `MergedWitnessConnectsBothPriorGroups` failed before
+  and passed after. The articulation case visits the connector twice and both
+  cases verify every witness step's endpoints, novelty and physical location
+  in both graph projections.
+- **T017.** Locked restore, Release build and all 253 Release tests passed.
+  Generator project capture and packing passed. The published Codemetr 0.0.1
+  full and diff guards passed with zero new findings. Four targeted replays
+  produced repeatable compare JSON and text and byte-identical ordinary
+  analyze and check output between the two revisions.
+
+Each timing and peak RSS is the median of three alternating runs per revision
+on Debian 13 x64 with .NET SDK 10.0.403. The two trees in each fixture are
+identical, and comparison output matched byte-for-byte across the revisions.
+
+| Fixture per snapshot | Reviewed head seconds / KiB | Repair seconds / KiB |
+| --- | ---: | ---: |
+| 192 types, 6,144 directed edges | 2.30 / 206,268 | 2.15 / 210,836 |
+| 193 types, 6,144 implicit references plus factory edges | 3.34 / 223,176 | 3.49 / 226,028 |
+
+The inference fixture exercises operation checks on both snapshots. Its
+measured overhead is specific to these graphs and does not establish a general
+runtime bound. The repair adds no gate.

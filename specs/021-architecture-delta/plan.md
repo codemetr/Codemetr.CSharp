@@ -30,3 +30,22 @@ compiler recovery while retaining diagnostics and independent references. For
 merges, use directed paths between members of two retained groups to show the
 connection. Verify compatible output, repeatable JSON and text, and cost on the
 existing dense graph fixture before pushing the draft branch.
+
+### Dispositions
+
+- **CM31-01 resolved in T014.** Compare uses normalized source symbols from the
+  same compilation as its measured vertices. Both snapshots project the verified
+  edges onto the existing report names. This removes unsupported edges and their
+  cycle effects while preserving ordinary analyze and check output.
+- **CM31-02 resolved in T015.** Check the operation for the individual inference
+  expression only while seeking the first usable reference to a source symbol.
+  Reject invalid operations, including invalid descendants. This adds an
+  expression-local walk for implicit evidence. Existing compilation diagnostics
+  stay visible and independent references remain eligible.
+- **CM31-03 resolved in T016.** Join two deterministic directed paths between
+  members of distinct retained prior groups. Each path uses a breadth-first
+  traversal within the current group. The resulting closed walk may revisit
+  a vertex and must include a new edge because the groups were distinct before.
+
+T017 records the red and green results, scope compatibility and runtime
+measurements in [tasks.md](tasks.md#edge-evidence-review).
