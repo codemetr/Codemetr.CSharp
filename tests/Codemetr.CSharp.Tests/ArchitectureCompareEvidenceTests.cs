@@ -109,6 +109,45 @@ public sealed partial class ArchitectureCompareCliTests
         AssertLocation(Assert.Single(result.RootElement.GetProperty("layerEdges").EnumerateArray()), "Use.cs", 5);
     }
 
+    [Theory]
+    [InlineData("public static int var() => 3;", "var()")]
+    [InlineData("public static int var => 3;", "var")]
+    public async Task BoundMemberNamedVarEstablishesAnEdge(string member, string expression)
+    {
+        using var before = new TempDirectory();
+        using var after = new TempDirectory();
+        foreach (var tree in new[] { before, after })
+            tree.Write("Store.cs", $"namespace Data; class Store {{ {member} }}");
+        before.Write("Use.cs", "using static Data.Store;\nnamespace Client;\nclass Use { int Run() => 0; }");
+        after.Write("Use.cs", $"using static Data.Store;\nnamespace Client;\nclass Use {{ int Run() => {expression}; }}");
+
+        await AssertVarReference(before, after, "Data.Store");
+    }
+
+    [Theory]
+    [InlineData("", "Data.var", "var")]
+    [InlineData("using var = Data.Store;", "var", "Store")]
+    public async Task ExplicitVarTypeEstablishesAnEdge(string import, string type, string targetName)
+    {
+        using var before = new TempDirectory();
+        using var after = new TempDirectory();
+        after.Write("Store.cs", $"namespace Data; class {targetName} {{ }}");
+        after.Write("Use.cs", $"{import}\nnamespace Client;\nclass Use {{ object Run() {{ {type} value = new(); return value; }} }}");
+
+        await AssertVarReference(before, after, $"Data.{targetName}");
+    }
+
+    static async Task AssertVarReference(TempDirectory before, TempDirectory after, string target)
+    {
+        using var result = await CompareJson(before, after);
+        foreach (var side in new[] { "before", "after" })
+            Assert.Equal(0, result.RootElement.GetProperty(side).GetProperty("completeness").GetProperty("compilationErrorCount").GetInt32());
+        var edge = Assert.Single(result.RootElement.GetProperty("layerEdges").EnumerateArray());
+        Assert.True(Targets(edge, "Client.Use", target));
+        Assert.True(edge.GetProperty("newRelationship").GetBoolean());
+        AssertLocation(edge, "Use.cs", 3);
+    }
+
     [Fact]
     public async Task ValidImplicitTypeCanBeTheOnlyReferenceToTheTarget()
     {

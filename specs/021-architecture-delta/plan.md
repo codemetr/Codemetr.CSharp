@@ -49,3 +49,17 @@ existing dense graph fixture before pushing the draft branch.
 
 T017 records the red and green results, scope compatibility and runtime
 measurements in [tasks.md](tasks.md#edge-evidence-review).
+
+### CM31-04 follow-up
+
+The independent comparison of `5028707409f5749730b6c2a0a09a7e7ba7feaa7b`
+and `8cd5e272ef7c1de32f717f7e659d68c77589db3f` found a missing
+`Client.Use -> Data.Store` edge at `Use.cs:3` for a bound static
+`var()` call in error-free source. The `literal-var-member` fixture and
+both JSON reports are in the independent review evidence directory
+`codemetr-edge-evidence-check-20261206-UfVDO9`.
+
+**CM31-04 resolved in T018.** The strict binder identifies the declaration's
+type node before checking inference recovery. The existing alias and explicit
+type binding checks still apply within those sites. See the [regression and
+verification results](tasks.md#cm31-04-follow-up).

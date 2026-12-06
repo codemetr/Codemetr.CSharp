@@ -76,3 +76,27 @@ identical, and comparison output matched byte-for-byte across the revisions.
 The inference fixture exercises operation checks on both snapshots. Its
 measured overhead is specific to these graphs and does not establish a general
 runtime bound. The repair adds no gate.
+
+## CM31-04 follow-up
+
+| Task | Finding | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T018 | CM31-04 | P2 | Alexander Bleissem | Bound `var` methods, properties and explicit types retain their reference locations. Inference regressions and Release and published-tool verification pass. |
+
+T018 is complete. At `73f837eff6f03c8744deade85fcfdf85601b46cf`, the
+[four new cases](../../tests/Codemetr.CSharp.Tests/ArchitectureCompareEvidenceTests.cs)
+compiled without errors. The unqualified method, unqualified property and
+qualified type each failed with a missing edge. The explicit alias passed.
+All four cases passed with the correction. Each checks both endpoints and
+the physical location `Use.cs:3`.
+
+The independent method fixture returned `Client.Use -> Data.Store` at
+`Use.cs:3` again, with JSON byte-identical to the original PR report
+and repeatable text. The implicit-only, array and span foreach, and mixed
+deconstruction reports matched the repair outputs byte-for-byte. The invalid
+deconstruction retained `CS1501` and an empty edge list.
+
+All 28 architecture compare cases passed, including the original 24 review
+cases, and all 257 Release tests passed. Locked restore, Release build,
+generator project capture and local packing passed. The pinned published
+Codemetr 0.0.1 passed the full source check, diff check and help smoke test.
