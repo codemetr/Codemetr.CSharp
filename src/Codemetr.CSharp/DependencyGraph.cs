@@ -17,11 +17,16 @@ public sealed record DependencyGraph(string Scope, IReadOnlyList<DependencyNode>
             type => type.StrictCoupledTypes.Where(name => names.Contains(name) && name != type.FullName).Order(StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
         var nodes = unique.Select(type => Node(type, names, context, edges))
             .OrderBy(node => node.Type, StringComparer.Ordinal).ToArray();
-        var namespaces = nodes.GroupBy(node => node.Namespace, StringComparer.Ordinal).ToDictionary(group => group.Key,
-            group => group.SelectMany(node => node.Outgoing).Select(name => unique.Single(type => type.FullName == name).Namespace)
-                .Where(ns => ns != group.Key).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
         return new("induced selected source types; fan-in and cycle absence are scope-limited", nodes,
-            StrongComponents.Cycles(edges), StrongComponents.Cycles(namespaces), ambiguous);
+            StrongComponents.Cycles(edges), StrongComponents.Cycles(NamespaceEdges(nodes)), ambiguous);
+    }
+
+    internal static IReadOnlyDictionary<string, string[]> NamespaceEdges(IReadOnlyList<DependencyNode> nodes)
+    {
+        var namespaces = nodes.ToDictionary(node => node.Type, node => node.Namespace, StringComparer.Ordinal);
+        return nodes.GroupBy(node => node.Namespace, StringComparer.Ordinal).ToDictionary(group => group.Key,
+            group => group.SelectMany(node => node.Outgoing).Select(name => namespaces[name])
+                .Where(ns => ns != group.Key).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
     }
 
     static DependencyNode Node(TypeMetrics type, HashSet<string> names, HashSet<string> context, Dictionary<string, string[]> edges)

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Compare source trees with advisory reports for new cyclic relationships,
+  cross-layer type dependencies and added or removed duplicate code lines.
+
 ## 0.5.0 - 2026-12-01
 
 - Add opt-in SOLID observations for responsibility, repeated variant dispatch,

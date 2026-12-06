@@ -74,7 +74,7 @@ internal static class CodemetrService
         return recorded;
     }
 
-    static CodemetrConfig LoadConfig(string root, string? configPath)
+    internal static CodemetrConfig LoadConfig(string root, string? configPath)
     {
         if (configPath is not null) return CodemetrConfig.Load(Path.GetFullPath(configPath, root));
         var conventional = Path.Combine(root, CodemetrConfig.FileName);
