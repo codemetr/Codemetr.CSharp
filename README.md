@@ -27,6 +27,7 @@ input or tool error.
 ## Documentation
 
 - [Analyze code and read reports](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/analyze.md) for file or type selection, hotspots, duplication and mutation reports.
+- [Review architecture and duplication changes](docs/compare.md) across two revisions.
 - [Configure rules and analysis scope](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/configuration.md) for thresholds, overrides, exclusions and partial types.
 - [Run a CI gate and maintain a baseline](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/quality-gate.md) for gradual adoption and checking changed files.
 - [Measurement definitions](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/measurement-definitions.md) for formulas, supported syntax and analysis limits.

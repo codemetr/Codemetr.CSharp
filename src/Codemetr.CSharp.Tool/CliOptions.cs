@@ -12,6 +12,8 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
           codemetr-csharp analyze  [PATH...] [options]   metrics of every type, plus violations (exit 0 unless input error)
           codemetr-csharp check    [PATH...] [options]   guard: exit 1 on new/worsened violations or a stale baseline
           codemetr-csharp baseline [PATH...] [options]   record current violations as tolerated debt (ratchet)
+          codemetr-csharp compare  --before DIR --after DIR [options]   advisory architecture and duplication deltas
+          codemetr-csharp compare  --help
 
         Options:
           --root DIR          base for relative paths, codemetr.json and codemetr.baseline.json (default: current directory)
@@ -54,8 +56,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
         var hasFileList = false;
         for (var index = 1; index < args.Length; index++)
         {
-            string Value() => index + 1 < args.Length && !string.IsNullOrWhiteSpace(args[index + 1])
-                ? args[++index] : throw new ArgumentException($"Missing value for {args[index]}");
+            string Value() => ReadValue(args, ref index);
             switch (args[index])
             {
                 case "--root": root = Value(); break;
@@ -70,10 +71,7 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
                 case "--solid-principle": solid = SolidSelection.Parse(command, Value()); break;
                 case "--duplication": duplication = true; break;
                 case "--duplication-min-tokens": minimumTokens = ParseMinimumTokens(Value()); break;
-                case "--format":
-                    format = Value();
-                    if (format is not (Json or Text)) throw new ArgumentException("--format must be json or text");
-                    break;
+                case "--format": format = ParseFormat(Value()); break;
                 case "--top": top = ParseTop(Value()); break;
                 case "--files-from":
                     var source = Value();
@@ -99,7 +97,14 @@ internal sealed record CliOptions(string Command, CodemetrRequest Request, strin
     static int ParseTop(string text) => int.TryParse(text, out var count) && count >= 0
         ? count : throw new ArgumentException("--top must be a non-negative integer");
 
-    static int ParseMinimumTokens(string text) => int.TryParse(text, out var count) && count > 0
+    internal static string ReadValue(string[] args, ref int index) =>
+        index + 1 < args.Length && !string.IsNullOrWhiteSpace(args[index + 1])
+            ? args[++index] : throw new ArgumentException($"Missing value for {args[index]}");
+
+    internal static string ParseFormat(string value) => value is Json or Text
+        ? value : throw new ArgumentException("--format must be json or text");
+
+    internal static int ParseMinimumTokens(string text) => int.TryParse(text, out var count) && count > 0
         ? count : throw new ArgumentException("--duplication-min-tokens must be a positive integer");
 
     static int? DuplicationMinimum(string command, string? type, bool enabled, int? minimumTokens)

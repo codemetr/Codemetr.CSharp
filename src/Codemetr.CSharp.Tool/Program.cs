@@ -10,6 +10,7 @@ internal static class Program
     {
         if (args is ["--version"]) { await stdout.WriteLineAsync(CodemetrService.Version); return ExitCodes.Passed; }
         if (args is [] or ["--help"] or ["-h"]) { await stdout.WriteLineAsync(CliOptions.Usage); return args.Length == 0 ? ExitCodes.InputError : ExitCodes.Passed; }
+        if (args[0] == CompareOptions.Command) return await CompareAsync(args, stdout, stderr);
         CliOptions options;
         try { options = CliOptions.Parse(args, stdin); }
         catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException)
@@ -23,6 +24,25 @@ internal static class Program
         catch (Exception e) when (e is not OutOfMemoryException)
         {
             await stderr.WriteLineAsync("codemetr-csharp: " + Describe(e));
+            return ExitCodes.InputError;
+        }
+    }
+
+    static async Task<int> CompareAsync(string[] args, TextWriter stdout, TextWriter stderr)
+    {
+        if (args is [_, "--help" or "-h"])
+        {
+            await stdout.WriteLineAsync(CompareOptions.Usage);
+            return ExitCodes.Passed;
+        }
+        try
+        {
+            ComparisonReport.Write(CompareOptions.Parse(args), stdout);
+            return ExitCodes.Passed;
+        }
+        catch (Exception failure) when (failure is not OutOfMemoryException)
+        {
+            await stderr.WriteLineAsync("codemetr-csharp: " + Describe(failure));
             return ExitCodes.InputError;
         }
     }

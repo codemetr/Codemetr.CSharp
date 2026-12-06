@@ -15,7 +15,27 @@ public static class DuplicationAnalyzer
     /// <param name="minimumTokens">The positive minimum normalized token count for a block.</param>
     /// <param name="cancellationToken">Cancels parsing, matching and line counting.</param>
     public static DuplicationResult Analyze(IReadOnlyList<SourceDocument> documents, IEnumerable<string>? selectedFiles = null,
+        int minimumTokens = DefaultMinimumTokens, CancellationToken cancellationToken = default) =>
+        AnalyzeCore(documents, selectedFiles, minimumTokens, cancellationToken);
+
+    /// <summary>Compares duplicate line positions across two complete corpora at their ordinal relative paths.</summary>
+    public static DuplicationComparison Compare(IReadOnlyList<SourceDocument> before, IReadOnlyList<SourceDocument> after,
         int minimumTokens = DefaultMinimumTokens, CancellationToken cancellationToken = default)
+    {
+        var prior = Capture(before, minimumTokens, cancellationToken);
+        var current = Capture(after, minimumTokens, cancellationToken);
+        return DuplicationLineComparison.Measure(prior, current, cancellationToken);
+    }
+
+    static DuplicationSnapshot Capture(IReadOnlyList<SourceDocument> documents, int minimumTokens, CancellationToken cancellationToken)
+    {
+        var lines = new Dictionary<string, DuplicatedSourceLines>(StringComparer.Ordinal);
+        var result = AnalyzeCore(documents, null, minimumTokens, cancellationToken, lines);
+        return new DuplicationSnapshot(result.LineDuplication, result.UnparsedFiles, lines);
+    }
+
+    static DuplicationResult AnalyzeCore(IReadOnlyList<SourceDocument> documents, IEnumerable<string>? selectedFiles,
+        int minimumTokens, CancellationToken cancellationToken, Dictionary<string, DuplicatedSourceLines>? capture = null)
     {
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumTokens);
@@ -30,13 +50,23 @@ public static class DuplicationAnalyzer
         var matches = files.Length == 0 ? [] : CloneMatcher.Find(corpus.Sources, minimumTokens, selected, cancellationToken);
         var intervals = matches.SelectMany(match => match.Positions.Select(position => (position.File, position.Start, match.TokenCount)))
             .ToLookup(position => position.File, position => (position.Start, position.TokenCount));
-        var rows = files.Select(index => DuplicationLineCounter.Measure(corpus.Sources[index], intervals[index], cancellationToken)).ToArray();
+        var rows = files.Select(index => MeasureFile(corpus.Sources[index], intervals[index], cancellationToken, capture)).ToArray();
         return new DuplicationResult(scope, minimumTokens, corpus.Sources.Count, rows,
             matches.Select(match => match.Locate(corpus.Sources)).ToArray(), corpus.Unparsed, corpus.Inactive)
         {
             LineDuplication = new DuplicationLineMetrics(rows.Sum(row => row.LineDuplication.EligibleLines),
                 rows.Sum(row => row.LineDuplication.DuplicatedLines)),
         };
+    }
+
+    static FileDuplication MeasureFile(DuplicationSource source, IEnumerable<(int Start, int TokenCount)> matches,
+        CancellationToken cancellationToken, Dictionary<string, DuplicatedSourceLines>? capture)
+    {
+        List<int>? positions = capture is null ? null : [];
+        var measurement = DuplicationLineCounter.Measure(source, matches, cancellationToken, positions);
+        if (positions is { Count: > 0 })
+            capture!.Add(source.Path, new DuplicatedSourceLines(source.Lines, positions));
+        return measurement;
     }
 
     static Corpus Read(IReadOnlyList<SourceDocument> documents, CancellationToken cancellationToken)
