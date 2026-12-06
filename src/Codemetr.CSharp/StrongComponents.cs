@@ -31,26 +31,37 @@ internal static class StrongComponents
     }
 
     internal static IReadOnlyList<string> Witness(IReadOnlyList<string> group, IReadOnlyDictionary<string, string[]> edges,
-        string start, string? firstTarget = null)
+        string start) =>
+        FindPath(edges, group.ToHashSet(StringComparer.Ordinal), start, start);
+
+    internal static IReadOnlyList<string> ConnectingWitness(IReadOnlyList<string> group, IReadOnlyDictionary<string, string[]> edges,
+        string first, string second)
     {
         var allowed = group.ToHashSet(StringComparer.Ordinal);
+        // Two prior groups can be connected only through a shared vertex. Keep both directed paths.
+        var outward = FindPath(edges, allowed, first, second);
+        outward.AddRange(FindPath(edges, allowed, second, first).Skip(1));
+        return outward;
+    }
+
+    static List<string> FindPath(IReadOnlyDictionary<string, string[]> edges, HashSet<string> allowed, string start, string finish)
+    {
         var pending = new Queue<string>();
         var previous = new Dictionary<string, string?>(StringComparer.Ordinal) { [start] = null };
-        if (firstTarget is not null) previous.Add(firstTarget, start);
-        pending.Enqueue(firstTarget ?? start);
+        pending.Enqueue(start);
         while (pending.TryDequeue(out var current))
         {
             foreach (var next in edges[current].Where(allowed.Contains))
             {
-                if (next == start)
+                if (next == finish)
                 {
                     var path = new List<string> { current };
                     while (previous[path[^1]] is { } parent) path.Add(parent);
-                    path.Reverse(); path.Add(start); return path;
+                    path.Reverse(); path.Add(finish); return path;
                 }
                 if (previous.TryAdd(next, current)) pending.Enqueue(next);
             }
         }
-        throw new InvalidOperationException("A strongly connected group has no cycle witness");
+        throw new InvalidOperationException("No witness path exists inside the strongly connected group");
     }
 }

@@ -3,7 +3,7 @@ using Codemetr.CSharp.Tool;
 
 namespace Codemetr.CSharp.Tests;
 
-public sealed class ArchitectureCompareCliTests
+public sealed partial class ArchitectureCompareCliTests
 {
     const string Before = """
         namespace Shop.Ui { class Screen { Shop.Data.Store Get() => new(); } }

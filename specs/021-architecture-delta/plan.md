@@ -15,3 +15,18 @@ Carry exact ambiguous graph identities from each measurement into the change rep
 Reuse the strict coupling binder to record one actual reference per directed type edge on the after side. Follow logical-type aggregation and the existing induced graph to resolve type and namespace witness steps. Compare each step against the matching before graph. Retain the closed witness and its existing fields, and add ordered evidence alongside it. Qualify novelty using the cycle's existing ambiguity decision.
 
 The growth regression starts with a two-type cycle and an existing path to a third type. Only the return reference is introduced. Test both formats and exact repeatability. Exercise ambiguity and namespace projection separately from partial-declaration selection, including excluded context and inactive text. Run locked restore, Release build and tests, project capture, packing and the pinned published-tool self-guard.
+
+## Edge evidence review
+
+Owner: Alexander Bleissem. The repair stays on draft PR #31. The reviewed head is
+`5028707409f5749730b6c2a0a09a7e7ba7feaa7b`, the target is
+`f4cd535e190b6eb7abc63ed0887213b85763aa72`, and the review evidence SHA-256 is
+`a9bec083d64e677c7d0593dcae1f4509222496632a4f7dd1e3a9e80b1d73508f`.
+
+Use deterministic CLI regressions for all three findings. Resolve source identity
+within each compilation before projecting onto comparable graph names. Preserve
+ordinary analyze and check metrics. Validate relevant inferred binding against
+compiler recovery while retaining diagnostics and independent references. For
+merges, use directed paths between members of two retained groups to show the
+connection. Verify compatible output, repeatable JSON and text, and cost on the
+existing dense graph fixture before pushing the draft branch.

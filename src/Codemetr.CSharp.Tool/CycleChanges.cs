@@ -44,25 +44,10 @@ internal sealed record CycleChanges(IReadOnlyList<CycleChange> Types, IReadOnlyL
             _ => related[0].Count() == previous[0].Count ? "grown" : "reshaped",
         };
         var added = current.Nodes.Where(node => !known.Contains(node)).ToArray();
-        var witness = Explain(current, edges.Current, formerGroups, added);
+        // For growth or reshaping, an old-only loop through an added member would imply another retained prior group.
+        var witness = related.Length > 1
+            ? StrongComponents.ConnectingWitness(current.Nodes, edges.Current, related[0].First(), related[1].First())
+            : StrongComponents.Witness(current.Nodes, edges.Current, added[0]);
         return new(change, current with { Witness = witness }, previous, added, [], edges.Evidence(witness, comparable: true));
-    }
-
-    static IReadOnlyList<string> Explain(DependencyCycle current, IReadOnlyDictionary<string, string[]> edges,
-        Dictionary<string, int> formerGroups, IReadOnlyList<string> added)
-    {
-        // In a grown group an old-only loop through an added member would imply another prior group
-        // with at least two current members. The anchored witness therefore includes a new edge.
-        if (added.Count > 0) return StrongComponents.Witness(current.Nodes, edges, added[0]);
-
-        // A merge can add no members to the union. A cross-group edge on the witness still explains it.
-        var members = current.Nodes.ToHashSet(StringComparer.Ordinal);
-        foreach (var from in current.Nodes)
-        {
-            var fromGroup = formerGroups.GetValueOrDefault(from, -1);
-            var to = edges[from].FirstOrDefault(target => members.Contains(target) && formerGroups.GetValueOrDefault(target, -1) != fromGroup);
-            if (to is not null) return StrongComponents.Witness(current.Nodes, edges, from, to);
-        }
-        return current.Witness;
     }
 }

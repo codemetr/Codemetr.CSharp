@@ -10,6 +10,7 @@ public sealed record AnalysisResult(IReadOnlyList<TypeMetrics> Types, IReadOnlyL
 
     /// <summary>Advisory, scope-labelled dependency graph.</summary>
     public DependencyGraph? Dependencies { get; init; }
+    internal IReadOnlyDictionary<string, Dictionary<string, ReferenceLocation>>? DependencyLocations { get; init; }
     /// <summary>Advisory instance-state cohesion.</summary>
     public IReadOnlyList<CohesionMetrics> Cohesion { get; init; } = [];
 

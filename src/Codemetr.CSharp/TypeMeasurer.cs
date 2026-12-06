@@ -21,7 +21,7 @@ internal static class TypeMeasurer
         var tokens = OwnSyntax.Tokens(declaration).ToArray();
         var logicalLines = LogicalLines(tokens);
         var coupled = ClassCoupling.Collect([declaration], symbol, model);
-        var locations = captureLocations ? new Dictionary<string, ReferenceLocation>(StringComparer.Ordinal) : null;
+        var bound = captureLocations ? new BoundTypeReferences(symbol?.OriginalDefinition) : null;
         var span = declaration.GetLocation().GetLineSpan();
         var name = declaration.Identifier.ValueText;
         return new TypeMetrics(
@@ -46,8 +46,8 @@ internal static class TypeMeasurer
                 .Sum(field => field.Declaration.Variables.Count),
             members)
         {
-            StrictCoupledTypes = ClassCoupling.Collect([declaration], symbol, model, strictBinding: true, locations: locations),
-            ReferenceLocations = locations,
+            StrictCoupledTypes = ClassCoupling.Collect([declaration], symbol, model, strictBinding: true, bound: bound),
+            BoundReferences = bound,
             Namespace = symbol?.ContainingNamespace is { IsGlobalNamespace: false } ns ? ns.ToDisplayString() : "",
             Declarations = [new MetricDeclaration(file, span.StartLinePosition.Line + 1, true, declaration.SpanStart)],
         };
@@ -72,7 +72,9 @@ internal static class TypeMeasurer
         var mostComplex = members.OrderByDescending(member => member.CyclomaticComplexity).ThenBy(member => member.Line).First();
         var totalComplexity = members.Sum(member => member.CyclomaticComplexity);
         var coupled = ClassCoupling.Collect(statements, null, model);
-        var locations = captureLocations ? new Dictionary<string, ReferenceLocation>(StringComparer.Ordinal) : null;
+        var bound = captureLocations
+            ? new BoundTypeReferences(model.GetEnclosingSymbol(statements[0].SpanStart)?.ContainingType?.OriginalDefinition)
+            : null;
         var start = statements[0].GetLocation().GetLineSpan().StartLinePosition.Line;
         var end = statements[^1].GetLocation().GetLineSpan().EndLinePosition.Line;
         return new TypeMetrics("Program", "Program", "top-level", file, start + 1, end - start + 1, logicalLines,
@@ -80,8 +82,8 @@ internal static class TypeMeasurer
             MaintainabilityIndex.Calculate(HalsteadVolume.Measure(tokens), totalComplexity, logicalLines),
             coupled.Count, coupled, 0, 0, 0, 0, members)
         {
-            StrictCoupledTypes = ClassCoupling.Collect(statements, null, model, strictBinding: true, locations: locations),
-            ReferenceLocations = locations,
+            StrictCoupledTypes = ClassCoupling.Collect(statements, null, model, strictBinding: true, bound: bound),
+            BoundReferences = bound,
         };
     }
 

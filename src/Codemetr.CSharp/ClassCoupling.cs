@@ -20,7 +20,7 @@ internal static class ClassCoupling
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
 
     public static IReadOnlyList<string> Collect(IEnumerable<SyntaxNode> roots, INamedTypeSymbol? self, SemanticModel model,
-        bool strictBinding = false, Dictionary<string, ReferenceLocation>? locations = null)
+        bool strictBinding = false, BoundTypeReferences? bound = null)
     {
         var references = new SortedSet<string>(StringComparer.Ordinal);
         var inheritsUnresolved = self?.BaseType is { TypeKind: TypeKind.Error } unresolved && !TypeName.LooksLikeInterface(unresolved.Name);
@@ -34,7 +34,7 @@ internal static class ClassCoupling
                     or IdentifierNameSyntax { IsNuint: true } or IdentifierNameSyntax { IsUnmanaged: true } or IdentifierNameSyntax { IsNotNull: true })
                 continue;
             var type = symbol is null ? null : ReferencedType(symbol, name, model);
-            if (type is not null) AddReference(ReferenceName(type, self), name, references, locations);
+            if (type is not null) AddReference(type, self, name, model, references, bound);
             else if (symbol is null && LooksLikeTypeReference(name, inheritsUnresolved)) references.Add("?" + name.Identifier.ValueText);
         }
         return references.ToArray();
@@ -62,21 +62,21 @@ internal static class ClassCoupling
         _ => null,
     };
 
-    static void AddReference(string? reference, SimpleNameSyntax name, ISet<string> references,
-        Dictionary<string, ReferenceLocation>? locations)
+    static void AddReference(ITypeSymbol type, INamedTypeSymbol? self, SimpleNameSyntax name, SemanticModel model,
+        ISet<string> references, BoundTypeReferences? bound)
     {
-        if (reference is null || !references.Add(reference) || locations is null || reference.StartsWith('?')) return;
-        // Names are visited in source order. GetLineSpan uses physical lines, including under #line.
-        var line = name.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
-        locations.Add(reference, new(name.SyntaxTree.FilePath, line));
+        if (NamedType(type) is not { } named || NamedReference(named, self) is not { } reference) return;
+        references.Add(reference);
+        if (bound is not null && named.TypeKind != TypeKind.Error)
+            bound.Record(named.OriginalDefinition, name, model);
     }
 
-    static string? ReferenceName(ITypeSymbol type, INamedTypeSymbol? self) => type switch
+    static INamedTypeSymbol? NamedType(ITypeSymbol type) => type switch
     {
-        IArrayTypeSymbol array => ReferenceName(array.ElementType, self),
-        IPointerTypeSymbol pointer => ReferenceName(pointer.PointedAtType, self),
-        INamedTypeSymbol { IsExtension: true, ContainingType: { } owner } => ReferenceName(owner, self),
-        INamedTypeSymbol named => NamedReference(named, self),
+        IArrayTypeSymbol array => NamedType(array.ElementType),
+        IPointerTypeSymbol pointer => NamedType(pointer.PointedAtType),
+        INamedTypeSymbol { IsExtension: true, ContainingType: { } owner } => NamedType(owner),
+        INamedTypeSymbol named => named,
         _ => null,
     };
 

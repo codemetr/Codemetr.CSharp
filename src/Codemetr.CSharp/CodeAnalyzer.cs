@@ -86,7 +86,7 @@ public static class CodeAnalyzer
             types.OrderBy(type => type.Metrics.File, StringComparer.Ordinal).ThenBy(type => type.Start).Select(type => type.Metrics).ToArray(),
             errors, documents.Count) { Warnings = duplicates.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Concat(InactiveWarning(inactive)).ToArray(),
             FilesWithInactiveCode = inactive.Order(StringComparer.Ordinal).ToArray() };
-        var analysis = AnalysisEnrichment.Apply(compilation, result, excluded, typeQuery, cancellationToken);
+        var analysis = AnalysisEnrichment.Apply(compilation, result, excluded, typeQuery, cancellationToken, captureLocations);
         observe?.Invoke(compilation, analysis);
         return analysis;
     }

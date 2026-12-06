@@ -4,14 +4,10 @@ namespace Codemetr.CSharp.Tool;
 
 internal sealed record EdgeReference(string FromType, string ToType, ReferenceLocation Location)
 {
-    public static Dictionary<(string From, string To), EdgeReference> Index(DependencyGraph graph, IReadOnlyList<TypeMetrics> metrics)
-    {
-        var ambiguous = graph.AmbiguousTypes.ToHashSet(StringComparer.Ordinal);
-        var locations = metrics.Where(type => !ambiguous.Contains(type.FullName))
-            .ToDictionary(type => type.FullName, type => type.ReferenceLocations!, StringComparer.Ordinal);
-        return graph.Types.SelectMany(node => node.Outgoing.Select(target => new EdgeReference(node.Type, target, locations[node.Type][target])))
+    public static Dictionary<(string From, string To), EdgeReference> Index(
+        IReadOnlyDictionary<string, Dictionary<string, ReferenceLocation>> locations) =>
+        locations.SelectMany(source => source.Value.Select(target => new EdgeReference(source.Key, target.Key, target.Value)))
             .ToDictionary(edge => (edge.FromType, edge.ToType));
-    }
 }
 
 internal sealed record WitnessEdge(string From, string To, string FromType, string ToType,

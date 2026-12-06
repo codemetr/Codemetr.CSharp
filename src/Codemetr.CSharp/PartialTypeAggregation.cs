@@ -39,7 +39,7 @@ internal static class PartialTypeAggregation
             part.GetLocation().GetLineSpan().StartLinePosition.Line + 1, CanMeasure(part, excluded, cancellationToken), part.SpanStart)).ToArray();
         var eligible = ordered.Where((_, index) => declarations[index].Measured).ToArray();
         if (eligible.Length == 0) return first with { Declarations = declarations };
-        var captureLocations = first.ReferenceLocations is not null;
+        var captureLocations = first.BoundReferences is not null;
         var metrics = eligible.Select(part =>
             TypeMeasurer.Measure(part, compilation.GetSemanticModel(part.SyntaxTree), part.SyntaxTree.FilePath, captureLocations)).ToArray();
         var members = metrics.SelectMany(type => type.Members).ToArray();
@@ -60,17 +60,8 @@ internal static class PartialTypeAggregation
             PublicMethodCount = metrics.Sum(type => type.PublicMethodCount) - DuplicatePublicParts(compilation, eligible), InstanceFieldCount = metrics.Sum(type => type.InstanceFieldCount),
             Members = members, Declarations = declarations,
             StrictCoupledTypes = metrics.SelectMany(type => type.StrictCoupledTypes).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
-            ReferenceLocations = captureLocations ? MergeLocations(metrics) : null,
+            BoundReferences = captureLocations ? BoundTypeReferences.Merge(metrics) : null,
         };
-    }
-
-    static IReadOnlyDictionary<string, ReferenceLocation> MergeLocations(IReadOnlyList<TypeMetrics> parts)
-    {
-        var locations = new Dictionary<string, ReferenceLocation>(StringComparer.Ordinal);
-        foreach (var part in parts)
-            foreach (var reference in part.ReferenceLocations!)
-                locations.TryAdd(reference.Key, reference.Value);
-        return locations;
     }
 
     static int DuplicatePublicParts(CSharpCompilation compilation, IEnumerable<BaseTypeDeclarationSyntax> declarations)

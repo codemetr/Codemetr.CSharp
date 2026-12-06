@@ -27,3 +27,12 @@ The review fixtures failed on the original behavior and passed with the changes.
 The four new or extended regression cases failed at `f4cd535e190b6eb7abc63ed0887213b85763aa72` because the evidence fields were absent. All nine architecture compare tests and all 238 Release tests passed after implementation. Locked restore, Release build and packing, project capture, and the full and diff checks with the pinned published tool (0.0.1) passed.
 
 The CLI replay identified the new `C.End -> A.Start` edge at `C/End.cs:4` and the existing edges at `A/Start.cs:3` and `B/Middle.cs:4`. Both formats produced identical output on repeated runs. Existing compare JSON fields matched the base on that fixture. Ordinary analyze and check output also matched the base byte-for-byte in both formats.
+
+## Edge evidence review
+
+| Task | Finding | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T014 | CM31-01 | P1 | Alexander Bleissem | Excluded and platform namesakes contribute no measured edge. A genuine file-local reference establishes novelty and points to its own line. |
+| T015 | CM31-02 | P2 | Alexander Bleissem | Failed and ambiguous inference contributes no edge. A later bound reference and a valid implicit-only reference retain their locations. |
+| T016 | CM31-03 | P2 | Alexander Bleissem | Both graph projections explain a merge with gained members, including a connector that must revisit an articulation vertex. |
+| T017 | CM31-01, CM31-02, CM31-03 | P1 | Alexander Bleissem | Record red and green evidence, output compatibility, representative runtime cost and the existing verification gates. |
