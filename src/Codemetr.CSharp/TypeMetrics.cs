@@ -1,5 +1,7 @@
 namespace Codemetr.CSharp;
 
+internal sealed record ReferenceLocation(string File, int Line);
+
 /// <summary>Metrics of one type declaration. Nested types are measured as their own entries.</summary>
 /// <param name="Name">Simple name.</param>
 /// <param name="FullName">Namespace, containing types and name, for example <c>Shop.Orders.Order.Line</c>.</param>
@@ -41,6 +43,7 @@ public sealed record TypeMetrics(
 {
     /// <summary>Coupling names from successful binding only; unresolved names remain explicitly prefixed.</summary>
     public IReadOnlyList<string> StrictCoupledTypes { get; init; } = [];
+    internal IReadOnlyDictionary<string, ReferenceLocation>? ReferenceLocations { get; init; }
     /// <summary>Declared namespace, excluding containing type names.</summary>
     public string Namespace { get; init; } = "";
 

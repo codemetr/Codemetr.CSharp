@@ -8,36 +8,36 @@ internal sealed record LayerEdge(string FromLayer, string ToLayer, string FromTy
 
 internal sealed record LayerEdgeChange(string FromLayer, string ToLayer, string FromType, string ToType,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] bool? NewRelationship,
-    string ComparisonStatus, IReadOnlyList<string> AmbiguousTypes);
+    string ComparisonStatus, IReadOnlyList<string> AmbiguousTypes, ReferenceLocation Location);
 
 internal static class ArchitectureChanges
 {
     internal const string NotComparable = "notComparable";
 
-    public static IReadOnlyList<LayerEdgeChange> LayerEdges(DependencyGraph before, DependencyGraph after,
-        IReadOnlyList<LayerMapping> mappings, IReadOnlyList<AmbiguousType> earlierAmbiguities)
+    public static IReadOnlyList<LayerEdgeChange> LayerEdges(ComparisonSource before, ComparisonSource after, IReadOnlyList<LayerMapping> mappings)
     {
-        var previous = Edges(before, mappings).ToHashSet();
+        var previous = Edges(before.Graph, mappings).ToHashSet();
         var relationships = previous.Select(edge => (edge.FromLayer, edge.ToLayer)).ToHashSet();
-        var byType = earlierAmbiguities.Select(item => item.Type).ToHashSet(StringComparer.Ordinal);
-        var byLayer = earlierAmbiguities.ToLookup(item => Layer(item.Namespace, mappings), item => item.Type, StringComparer.Ordinal);
-        return Edges(after, mappings).Where(edge => !previous.Contains(edge)).Select(edge => DescribeEdge(edge,
-            relationships.Contains((edge.FromLayer, edge.ToLayer)), byType, byLayer))
+        var byType = before.Ambiguities.Select(item => item.Type).ToHashSet(StringComparer.Ordinal);
+        var byLayer = before.Ambiguities.ToLookup(item => Layer(item.Namespace, mappings), item => item.Type, StringComparer.Ordinal);
+        return Edges(after.Graph, mappings).Where(edge => !previous.Contains(edge)).Select(edge => DescribeEdge(edge,
+            relationships.Contains((edge.FromLayer, edge.ToLayer)), byType, byLayer, after.References[(edge.FromType, edge.ToType)].Location))
             .OrderBy(edge => edge.FromLayer, StringComparer.Ordinal).ThenBy(edge => edge.ToLayer, StringComparer.Ordinal)
             .ThenBy(edge => edge.FromType, StringComparer.Ordinal).ThenBy(edge => edge.ToType, StringComparer.Ordinal).ToArray();
     }
 
-    static LayerEdgeChange DescribeEdge(LayerEdge edge, bool relationshipExisted, HashSet<string> byType, ILookup<string?, string> byLayer)
+    static LayerEdgeChange DescribeEdge(LayerEdge edge, bool relationshipExisted, HashSet<string> byType,
+        ILookup<string?, string> byLayer, ReferenceLocation location)
     {
         var endpoints = new[] { edge.FromType, edge.ToType }.Where(byType.Contains).Order(StringComparer.Ordinal).ToArray();
         if (endpoints.Length > 0)
-            return new(edge.FromLayer, edge.ToLayer, edge.FromType, edge.ToType, null, NotComparable, endpoints);
+            return new(edge.FromLayer, edge.ToLayer, edge.FromType, edge.ToType, null, NotComparable, endpoints, location);
 
         // The type edge can be compared even if earlier binding hid another edge in the same layer pair.
         var possibleEarlier = relationshipExisted ? [] : byLayer[edge.FromLayer].Concat(byLayer[edge.ToLayer])
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         return new(edge.FromLayer, edge.ToLayer, edge.FromType, edge.ToType,
-            possibleEarlier.Length > 0 ? null : !relationshipExisted, "comparable", possibleEarlier);
+            possibleEarlier.Length > 0 ? null : !relationshipExisted, "comparable", possibleEarlier, location);
     }
 
     public static IReadOnlyList<string> Unassigned(DependencyGraph graph, IReadOnlyList<LayerMapping> mappings) => mappings.Count == 0 ? []

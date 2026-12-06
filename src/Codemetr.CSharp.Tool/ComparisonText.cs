@@ -10,8 +10,8 @@ internal static class ComparisonText
         output.WriteLine($"Configuration SHA-256: {settings.ConfigSha256}; clone threshold: {settings.DuplicationMinimumTokens} tokens");
         OutputSide(output, "Before", report.Before);
         OutputSide(output, "After", report.After);
-        OutputCycles(output, "Type cycles", report.TypeCycles);
-        OutputCycles(output, "Namespace cycles", report.NamespaceCycles);
+        OutputCycles(output, "Type cycles", report.TypeCycles, namespaces: false);
+        OutputCycles(output, "Namespace cycles", report.NamespaceCycles, namespaces: true);
         OutputLayerEdges(output, report.LayerEdges, settings.Layers.Count == 0);
         OutputDuplication(output, report.Duplication);
     }
@@ -30,7 +30,7 @@ internal static class ComparisonText
         foreach (var warning in side.Warnings) output.WriteLine($"  Warning: {warning}");
     }
 
-    static void OutputCycles(TextWriter output, string heading, IReadOnlyList<CycleChange> cycles)
+    static void OutputCycles(TextWriter output, string heading, IReadOnlyList<CycleChange> cycles, bool namespaces)
     {
         var uncertain = cycles.Where(cycle => cycle.Change == ArchitectureChanges.NotComparable).ToArray();
         output.WriteLine($"{heading} with added cyclic relationships: {cycles.Count - uncertain.Length}");
@@ -43,11 +43,25 @@ internal static class ComparisonText
             if (cycle.PreviousGroups.Count > 1)
                 foreach (var group in cycle.PreviousGroups)
                     output.WriteLine($"    Previous group: {string.Join(", ", group.Select(LayerName))}");
+            OutputWitnessEdges(output, cycle.WitnessEdges, namespaces);
         }
         if (uncertain.Length == 0) return;
         output.WriteLine($"{heading} not safely comparable: {uncertain.Length}");
         foreach (var cycle in uncertain)
+        {
             output.WriteLine($"  {string.Join(" -> ", cycle.Cycle.Witness.Select(LayerName))} ({AmbiguousTypes(cycle.AmbiguousTypes)})");
+            OutputWitnessEdges(output, cycle.WitnessEdges, namespaces);
+        }
+    }
+
+    static void OutputWitnessEdges(TextWriter output, IReadOnlyList<WitnessEdge> edges, bool namespaces)
+    {
+        foreach (var edge in edges)
+        {
+            var projection = namespaces ? $"{LayerName(edge.From)} -> {LayerName(edge.To)}: " : "";
+            var status = edge.IsNew switch { true => "new", false => "existing", null => "not comparable" };
+            output.WriteLine($"    {projection}{edge.FromType} -> {edge.ToType} [{status}] at {Location(edge.Location)}");
+        }
     }
 
     static void OutputLayerEdges(TextWriter output, IReadOnlyList<LayerEdgeChange> edges, bool namespaced)
@@ -62,16 +76,18 @@ internal static class ComparisonText
                 false => "",
                 null => $" (layer relationship not safely comparable, {AmbiguousTypes(edge.AmbiguousTypes)})",
             };
-            output.WriteLine($"  {LayerEdgeLabel(edge)}{relationship}");
+            output.WriteLine($"  {LayerEdgeLabel(edge)}{relationship} at {Location(edge.Location)}");
         }
         if (uncertain.Length == 0) return;
         output.WriteLine($"Cross-layer type edges not safely comparable: {uncertain.Length}");
         foreach (var edge in uncertain)
-            output.WriteLine($"  {LayerEdgeLabel(edge)} ({AmbiguousTypes(edge.AmbiguousTypes)})");
+            output.WriteLine($"  {LayerEdgeLabel(edge)} ({AmbiguousTypes(edge.AmbiguousTypes)}) at {Location(edge.Location)}");
     }
 
     static string LayerEdgeLabel(LayerEdgeChange edge) =>
         $"{LayerName(edge.FromLayer)} -> {LayerName(edge.ToLayer)}: {edge.FromType} -> {edge.ToType}";
+
+    static string Location(ReferenceLocation location) => $"{location.File}:{location.Line}";
 
     static string AmbiguousTypes(IReadOnlyList<string> types) => $"ambiguous types: {string.Join(", ", types)}";
 

@@ -86,6 +86,11 @@ public sealed class ArchitectureCompareCliTests
             unrelated => Assert.Equal("new", unrelated.GetProperty("change").GetString()),
             cycle => AssertUncertain(cycle, "change"));
         AssertUncertain(Assert.Single(root.GetProperty("namespaceCycles").EnumerateArray()), "change");
+        foreach (var step in cycles[1].GetProperty("witnessEdges").EnumerateArray())
+        {
+            Assert.Equal(JsonValueKind.Null, step.GetProperty("isNew").ValueKind);
+            AssertLocation(step, "Shop.cs", step.GetProperty("fromType").GetString() == "Shop.Data.Store" ? 2 : 1);
+        }
         var edges = root.GetProperty("layerEdges").EnumerateArray().ToArray();
         Assert.Equal(3, edges.Length);
         var definite = Assert.Single(edges, edge => edge.GetProperty("fromType").GetString() == "Shop.Ui.Reader");
@@ -93,11 +98,13 @@ public sealed class ArchitectureCompareCliTests
         Assert.All(edges, edge => Assert.Equal(JsonValueKind.Null, edge.GetProperty("newRelationship").ValueKind));
         Assert.All(edges.Where(edge => edge.GetProperty("fromType").GetString() != "Shop.Ui.Reader"),
             edge => AssertUncertain(edge, "comparisonStatus"));
+        AssertLocation(Assert.Single(edges, edge => edge.GetProperty("fromType").GetString() == "Shop.Ui.Screen"), "Shop.cs", 1);
 
         var text = await Compare(before, after, "--format", "text");
         Assert.Contains("Type cycles with added cyclic relationships: 1", text.Output);
         Assert.Contains("New cross-layer type edges: 1", text.Output);
         Assert.Contains("Cross-layer type edges not safely comparable: 2", text.Output);
+        Assert.Contains("Shop.Ui.Screen -> Shop.Data.Store [not comparable] at Shop.cs:1", text.Output);
         Assert.Contains("not safely comparable", text.Output);
     }
 
@@ -122,6 +129,136 @@ public sealed class ArchitectureCompareCliTests
         Assert.Equal(witness[0], witness[^1]);
         Assert.Contains("Shop.C", witness);
         Assert.Contains("Shop.C -> Shop.A -> Shop.C", (await Compare(before, after, "--format", "text")).Output);
+    }
+
+    [Fact]
+    public async Task GrowthReportsTheSingleNewReferenceAndTheTwoExistingWitnessEdges()
+    {
+        using var before = new TempDirectory();
+        using var after = new TempDirectory();
+        const string start = "namespace A;\nclass Start {\n    B.Middle Existing() => new();\n}";
+        const string middle = "namespace B;\nclass Middle {\n    A.Start Existing() => new();\n    C.End Forward() => new();\n}";
+        foreach (var tree in new[] { before, after })
+        {
+            tree.Write("A/Start.cs", start);
+            tree.Write("B/Middle.cs", middle);
+        }
+        before.Write("C/End.cs", "namespace C;\nclass End { }");
+        after.Write("C/End.cs", "namespace C;\nclass End {\n    // Close the longer loop.\n    A.Start Close() => new();\n}");
+
+        var result = await Compare(before, after);
+        Assert.Equal(0, result.Exit);
+        using var json = JsonDocument.Parse(result.Output);
+        var root = json.RootElement;
+        var typeCycle = Assert.Single(root.GetProperty("typeCycles").EnumerateArray());
+        var namespaceCycle = Assert.Single(root.GetProperty("namespaceCycles").EnumerateArray());
+        Assert.Equal("grown", typeCycle.GetProperty("change").GetString());
+        Assert.Equal("grown", namespaceCycle.GetProperty("change").GetString());
+        Assert.Equal(new[] { "C.End", "A.Start", "B.Middle", "C.End" }, Witness(typeCycle));
+        Assert.Equal(new[] { "C", "A", "B", "C" }, Witness(namespaceCycle));
+        foreach (var cycle in new[] { typeCycle, namespaceCycle })
+        {
+            Assert.Collection(cycle.GetProperty("witnessEdges").EnumerateArray(),
+                edge => AssertStep(edge, "C.End", "A.Start", true, "C/End.cs", 4),
+                edge => AssertStep(edge, "A.Start", "B.Middle", false, "A/Start.cs", 3),
+                edge => AssertStep(edge, "B.Middle", "C.End", false, "B/Middle.cs", 4));
+        }
+        var layerEdge = Assert.Single(root.GetProperty("layerEdges").EnumerateArray());
+        Assert.Equal("C.End", layerEdge.GetProperty("fromType").GetString());
+        Assert.Equal("A.Start", layerEdge.GetProperty("toType").GetString());
+        AssertLocation(layerEdge, "C/End.cs", 4);
+        Assert.Equal(result, await Compare(before, after));
+
+        var text = await Compare(before, after, "--format", "text");
+        Assert.Equal(0, text.Exit);
+        Assert.Contains("C.End -> A.Start [new] at C/End.cs:4", text.Output);
+        Assert.Contains("A.Start -> B.Middle [existing] at A/Start.cs:3", text.Output);
+        Assert.Contains("B.Middle -> C.End [existing] at B/Middle.cs:4", text.Output);
+        Assert.Contains("C -> A: C.End -> A.Start [new] at C/End.cs:4", text.Output);
+        Assert.Contains("C -> A: C.End -> A.Start (new layer relationship) at C/End.cs:4", text.Output);
+        Assert.Equal(text, await Compare(before, after, "--format", "text"));
+    }
+
+    [Fact]
+    public async Task LocationUsesTheFirstEligiblePhysicalReferenceAcrossPartialParts()
+    {
+        using var before = new TempDirectory();
+        using var after = new TempDirectory();
+        foreach (var tree in new[] { before, after })
+        {
+            tree.Write("codemetr.json", """{"exclude":["Parts/01.Excluded.cs"]}""");
+            tree.Write("Store.cs", "namespace Data; class Store { public static int Read() => 0; }");
+            tree.Write("Parts/00.Inactive.cs", """
+                namespace Ui;
+                partial class Screen {
+                #if DISABLED
+                    Data.Store Inactive() => new();
+                #endif
+                }
+                """);
+        }
+        after.Write("Parts/01.Excluded.cs", "namespace Ui; partial class Screen { Data.Store Excluded() => new(); }");
+        after.Write("Parts/30.Measured.cs", "namespace Ui; partial class Screen { Data.Store LaterFile() => new(); }");
+        after.Write("Parts/20.Measured.cs", """
+            using static Data.Store;
+            namespace Ui;
+            partial class Screen {
+            #line 500 "mapped.cs"
+                string Decoy() => "Data.Store";
+                int RejectedCandidate() => Read(0);
+                int First() => Read();
+                Data.Store Second() => new();
+            }
+            """);
+
+        var result = await Compare(before, after);
+        Assert.Equal(0, result.Exit);
+        using var json = JsonDocument.Parse(result.Output);
+        var edge = Assert.Single(json.RootElement.GetProperty("layerEdges").EnumerateArray());
+        Assert.Equal("Ui.Screen", edge.GetProperty("fromType").GetString());
+        Assert.Equal("Data.Store", edge.GetProperty("toType").GetString());
+        AssertLocation(edge, "Parts/20.Measured.cs", 7);
+        Assert.Equal(result, await Compare(before, after));
+    }
+
+    [Fact]
+    public async Task NamespaceWitnessComparesTheProjectedEdgeEvenWhenItsChosenTypeEdgeIsNew()
+    {
+        using var before = new TempDirectory();
+        using var after = new TempDirectory();
+        foreach (var tree in new[] { before, after })
+            tree.Write("Z/Second.cs", "namespace A; class Second { B.End Existing() => new(); }");
+        before.Write("B.cs", "namespace B; class End { }");
+        after.Write("B.cs", "namespace B; class End { A.First Back() => new(); }");
+        after.Write("A/First.cs", "namespace A; class First { B.End Forward() => new(); }");
+
+        var result = await Compare(before, after);
+        Assert.Equal(0, result.Exit);
+        using var json = JsonDocument.Parse(result.Output);
+        var root = json.RootElement;
+        var typeCycle = Assert.Single(root.GetProperty("typeCycles").EnumerateArray());
+        var namespaceCycle = Assert.Single(root.GetProperty("namespaceCycles").EnumerateArray());
+        AssertStep(typeCycle.GetProperty("witnessEdges")[0], "A.First", "B.End", true, "A/First.cs", 1);
+        AssertStep(namespaceCycle.GetProperty("witnessEdges")[0], "A.First", "B.End", false, "A/First.cs", 1);
+        AssertStep(namespaceCycle.GetProperty("witnessEdges")[1], "B.End", "A.First", true, "B.cs", 1);
+    }
+
+    static string?[] Witness(JsonElement cycle) =>
+        cycle.GetProperty("cycle").GetProperty("witness").EnumerateArray().Select(node => node.GetString()).ToArray();
+
+    static void AssertStep(JsonElement edge, string from, string to, bool isNew, string file, int line)
+    {
+        Assert.Equal(from, edge.GetProperty("fromType").GetString());
+        Assert.Equal(to, edge.GetProperty("toType").GetString());
+        Assert.Equal(isNew, edge.GetProperty("isNew").GetBoolean());
+        AssertLocation(edge, file, line);
+    }
+
+    static void AssertLocation(JsonElement edge, string file, int line)
+    {
+        var location = edge.GetProperty("location");
+        Assert.Equal(file, location.GetProperty("file").GetString());
+        Assert.Equal(line, location.GetProperty("line").GetInt32());
     }
 
     [Fact]

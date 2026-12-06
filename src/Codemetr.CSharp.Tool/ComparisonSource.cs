@@ -11,15 +11,16 @@ internal sealed record ComparisonSide(string? Revision, string SourceSha256, int
     IReadOnlyList<string> Warnings);
 
 internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents, DependencyGraph Graph, ComparisonSide Side,
-    IReadOnlyList<AmbiguousType> Ambiguities)
+    IReadOnlyList<AmbiguousType> Ambiguities, IReadOnlyDictionary<(string From, string To), EdgeReference> References)
 {
-    public static ComparisonSource Measure(string root, string side, string? revision, CodemetrConfig config, IReadOnlyList<LayerMapping> layers)
+    public static ComparisonSource Measure(string root, string side, string? revision, CodemetrConfig config,
+        IReadOnlyList<LayerMapping> layers, bool captureLocations = false)
     {
         var skipped = new SortedSet<string>(StringComparer.Ordinal);
         var documents = SourceCollector.Collect(root, ["."], config.Exclude, skipped: skipped);
         var selectedPaths = documents.Select(document => document.Path).ToHashSet(StringComparer.Ordinal);
         var context = SourceCollector.CollectContext(root, config.Context).Where(document => !selectedPaths.Contains(document.Path)).ToArray();
-        var result = CodeAnalyzer.Analyze(documents, context, null, default, config.Exclude);
+        var result = CodeAnalyzer.AnalyzeCore(documents, context, null, default, config.Exclude, observe: null, captureLocations: captureLocations);
         if (result.ParseErrors.FirstOrDefault() is { } error)
             throw new InvalidDataException($"Comparison input '{side}' has {result.ParseErrors.Count} file(s) with syntax errors; first at {error.File}:{error.Line} ({error.Id})");
         var graph = result.Dependencies ?? throw new InvalidOperationException("Missing source dependency graph");
@@ -27,9 +28,10 @@ internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents,
         var ambiguousNames = graph.AmbiguousTypes.ToHashSet(StringComparer.Ordinal);
         var ambiguities = result.WholeTypes.Where(type => ambiguousNames.Contains(type.FullName))
             .Select(type => new AmbiguousType(type.FullName, type.Namespace)).Distinct().ToArray();
+        var references = captureLocations ? EdgeReference.Index(graph, result.WholeTypes) : [];
         return new(documents, graph, new(revision, Fingerprint(documents, context), documents.Count, skipped.ToArray(),
             context.Length, result.Types.Count, findings.Count, graph.TypeCycles.Count, graph.NamespaceCycles.Count,
-            result.Completeness, graph.AmbiguousTypes, ArchitectureChanges.Unassigned(graph, layers), result.Warnings), ambiguities);
+            result.Completeness, graph.AmbiguousTypes, ArchitectureChanges.Unassigned(graph, layers), result.Warnings), ambiguities, references);
     }
 
     public static string Root(string supplied, string side)

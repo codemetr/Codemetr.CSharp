@@ -17,3 +17,13 @@ At `2c6cb79`, the Release suite passed 227 tests. The project-capture integratio
 - [x] T010 Recheck the Release suite and the consumer replay on the review revision.
 
 The review fixtures failed on the original behavior and passed with the changes. The Release suite passed 235 tests, including the comparison fixtures. The project-capture integration, packaging and published-tool self-guard passed. In the consumer replay, the cycle witness passed through an added member and each step matched an observed directed edge. The snapshot duplication totals matched the published tool. Two files were listed without exact position deltas. The reported exact positions and the measured net change in those two files accounted for the full aggregate change.
+
+## Reference evidence
+
+- [x] T011 Pin failing CLI assertions for three-file growth, namespace evidence, eligible reference selection, and ambiguity in JSON and text.
+- [x] T012 Record evidence from the strict binding pass and report it with edge novelty and deterministic witness selection.
+- [x] T013 Document the evidence fields and verify Release tests, project capture, packing, and the published-tool self-guard.
+
+The four new or extended regression cases failed at `f4cd535e190b6eb7abc63ed0887213b85763aa72` because the evidence fields were absent. All nine architecture compare tests and all 238 Release tests passed after implementation. Locked restore, Release build and packing, project capture, and the full and diff checks with the pinned published tool (0.0.1) passed.
+
+The CLI replay identified the new `C.End -> A.Start` edge at `C/End.cs:4` and the existing edges at `A/Start.cs:3` and `B/Middle.cs:4`. Both formats produced identical output on repeated runs. Existing compare JSON fields matched the base on that fixture. Ordinary analyze and check output also matched the base byte-for-byte in both formats.

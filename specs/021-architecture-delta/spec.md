@@ -22,3 +22,13 @@ A PR reviewer can compare two complete C# source trees with one Codemetr command
 - **FR-007** Use a closed witness that explains the delta. Where a cycle has gained a member, the witness passes through a gained member. For merged groups it demonstrates a newly connected part of the cycle.
 - **FR-008** Suppress exact per-line deltas when equally good source-line mappings disagree on whether a clone position changed. Retain the snapshot totals and identify affected files.
 - **FR-009** Accept equivalent reordering of unordered configuration collections. Preserve override order and refuse automatic comparison when it differs.
+
+## Reference evidence
+
+- **FR-010** Each reported cross-layer type edge and each consecutive edge of a displayed cycle witness carries a root-relative after-tree file and a one-based physical line. The location comes from a successfully bound Roslyn reference that contributed to that edge in the measured graph. If multiple references qualify, choose by ordinal path, physical line, then ordinal concrete type endpoints.
+- **FR-011** Each witness step identifies its concrete type endpoints and marks whether its directed edge is new. For namespace witnesses, novelty compares the projected namespace pair. For a `notComparable` cycle, the reference remains visible and the novelty marker is unknown. A grown cycle witness includes a new edge with evidence even when its old short loop survives.
+- **FR-012** Preserve graph construction and the existing compare fields, scope disclosures, and exit semantics. Evidence follows the existing eligibility rules for partial declarations, excluded sources, and inactive branches.
+
+### Evidence acceptance
+
+A three-file group grows when one new reference closes a path that already leaves the old group. The JSON and text identify that reference and distinguish it from both pre-existing witness steps. Verify concrete type evidence in a namespace witness, stable reference selection across partial files and multiple references, physical lines under `#line`, and an unknown novelty marker under ambiguity. The partial-type fixture uses a bound call whose target type is absent from the source line and an earlier call with a rejected candidate.

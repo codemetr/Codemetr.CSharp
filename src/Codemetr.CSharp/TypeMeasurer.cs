@@ -11,7 +11,7 @@ internal static class TypeMeasurer
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
 
-    public static TypeMetrics Measure(BaseTypeDeclarationSyntax declaration, SemanticModel model, string file)
+    public static TypeMetrics Measure(BaseTypeDeclarationSyntax declaration, SemanticModel model, string file, bool captureLocations)
     {
         var symbol = model.GetDeclaredSymbol(declaration);
         var members = MemberCollector.Collect(declaration);
@@ -21,6 +21,7 @@ internal static class TypeMeasurer
         var tokens = OwnSyntax.Tokens(declaration).ToArray();
         var logicalLines = LogicalLines(tokens);
         var coupled = ClassCoupling.Collect([declaration], symbol, model);
+        var locations = captureLocations ? new Dictionary<string, ReferenceLocation>(StringComparer.Ordinal) : null;
         var span = declaration.GetLocation().GetLineSpan();
         var name = declaration.Identifier.ValueText;
         return new TypeMetrics(
@@ -45,7 +46,8 @@ internal static class TypeMeasurer
                 .Sum(field => field.Declaration.Variables.Count),
             members)
         {
-            StrictCoupledTypes = ClassCoupling.Collect([declaration], symbol, model, strictBinding: true),
+            StrictCoupledTypes = ClassCoupling.Collect([declaration], symbol, model, strictBinding: true, locations: locations),
+            ReferenceLocations = locations,
             Namespace = symbol?.ContainingNamespace is { IsGlobalNamespace: false } ns ? ns.ToDisplayString() : "",
             Declarations = [new MetricDeclaration(file, span.StartLinePosition.Line + 1, true, declaration.SpanStart)],
         };
@@ -62,7 +64,7 @@ internal static class TypeMeasurer
             : [];
 
     /// <summary>Top-level statements of one file, reported as the compiler-generated <c>Program</c>.</summary>
-    public static TypeMetrics MeasureTopLevel(IReadOnlyList<GlobalStatementSyntax> statements, SemanticModel model, string file)
+    public static TypeMetrics MeasureTopLevel(IReadOnlyList<GlobalStatementSyntax> statements, SemanticModel model, string file, bool captureLocations)
     {
         var members = MemberCollector.CollectTopLevel(statements);
         var tokens = statements.SelectMany(OwnSyntax.Tokens).ToArray();
@@ -70,13 +72,17 @@ internal static class TypeMeasurer
         var mostComplex = members.OrderByDescending(member => member.CyclomaticComplexity).ThenBy(member => member.Line).First();
         var totalComplexity = members.Sum(member => member.CyclomaticComplexity);
         var coupled = ClassCoupling.Collect(statements, null, model);
+        var locations = captureLocations ? new Dictionary<string, ReferenceLocation>(StringComparer.Ordinal) : null;
         var start = statements[0].GetLocation().GetLineSpan().StartLinePosition.Line;
         var end = statements[^1].GetLocation().GetLineSpan().EndLinePosition.Line;
         return new TypeMetrics("Program", "Program", "top-level", file, start + 1, end - start + 1, logicalLines,
             mostComplex.CyclomaticComplexity, mostComplex.Name, totalComplexity,
             MaintainabilityIndex.Calculate(HalsteadVolume.Measure(tokens), totalComplexity, logicalLines),
             coupled.Count, coupled, 0, 0, 0, 0, members)
-        { StrictCoupledTypes = ClassCoupling.Collect(statements, null, model, strictBinding: true) };
+        {
+            StrictCoupledTypes = ClassCoupling.Collect(statements, null, model, strictBinding: true, locations: locations),
+            ReferenceLocations = locations,
+        };
     }
 
     static int LogicalLines(IEnumerable<SyntaxToken> tokens) => tokens
