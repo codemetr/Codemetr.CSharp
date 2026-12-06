@@ -19,7 +19,8 @@ internal static class ClassCoupling
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
 
-    public static IReadOnlyList<string> Collect(IEnumerable<SyntaxNode> roots, INamedTypeSymbol? self, SemanticModel model, bool strictBinding = false)
+    public static IReadOnlyList<string> Collect(IEnumerable<SyntaxNode> roots, INamedTypeSymbol? self, SemanticModel model,
+        bool strictBinding = false, BoundTypeReferences? bound = null)
     {
         var references = new SortedSet<string>(StringComparer.Ordinal);
         var inheritsUnresolved = self?.BaseType is { TypeKind: TypeKind.Error } unresolved && !TypeName.LooksLikeInterface(unresolved.Name);
@@ -33,7 +34,7 @@ internal static class ClassCoupling
                     or IdentifierNameSyntax { IsNuint: true } or IdentifierNameSyntax { IsUnmanaged: true } or IdentifierNameSyntax { IsNotNull: true })
                 continue;
             var type = symbol is null ? null : ReferencedType(symbol, name, model);
-            if (type is not null) Add(type, self, references);
+            if (type is not null) AddReference(type, self, name, model, references, bound);
             else if (symbol is null && LooksLikeTypeReference(name, inheritsUnresolved)) references.Add("?" + name.Identifier.ValueText);
         }
         return references.ToArray();
@@ -61,27 +62,31 @@ internal static class ClassCoupling
         _ => null,
     };
 
-    static void Add(ITypeSymbol type, INamedTypeSymbol? self, ISet<string> references)
+    static void AddReference(ITypeSymbol type, INamedTypeSymbol? self, SimpleNameSyntax name, SemanticModel model,
+        ISet<string> references, BoundTypeReferences? bound)
     {
-        switch (type)
-        {
-            case IArrayTypeSymbol array: Add(array.ElementType, self, references); return;
-            case IPointerTypeSymbol pointer: Add(pointer.PointedAtType, self, references); return;
-            case ITypeParameterSymbol or IDynamicTypeSymbol: return;
-            case INamedTypeSymbol { IsExtension: true, ContainingType: { } extensionOwner }: Add(extensionOwner, self, references); return;
-            case INamedTypeSymbol named:
-                var definition = named.OriginalDefinition;
-                if (named.IsTupleType || named.IsAnonymousType || KeywordTypes.Contains(named.SpecialType)
-                    || definition.SpecialType == SpecialType.System_Nullable_T) return;
-                if (SymbolEqualityComparer.Default.Equals(definition, self)) return;
-                if (named.TypeKind == TypeKind.Error)
-                {
-                    if (named.Name.Length > 0 && named.Name != "var") references.Add("?" + named.Name);
-                    return;
-                }
-                references.Add(definition.ToDisplayString(NameFormat));
-                return;
-        }
+        if (NamedType(type) is not { } named || NamedReference(named, self) is not { } reference) return;
+        references.Add(reference);
+        if (bound is not null && named.TypeKind != TypeKind.Error)
+            bound.Record(named.OriginalDefinition, name, model);
+    }
+
+    static INamedTypeSymbol? NamedType(ITypeSymbol type) => type switch
+    {
+        IArrayTypeSymbol array => NamedType(array.ElementType),
+        IPointerTypeSymbol pointer => NamedType(pointer.PointedAtType),
+        INamedTypeSymbol { IsExtension: true, ContainingType: { } owner } => NamedType(owner),
+        INamedTypeSymbol named => named,
+        _ => null,
+    };
+
+    static string? NamedReference(INamedTypeSymbol named, INamedTypeSymbol? self)
+    {
+        var definition = named.OriginalDefinition;
+        if (named.IsTupleType || named.IsAnonymousType || KeywordTypes.Contains(named.SpecialType)
+            || definition.SpecialType == SpecialType.System_Nullable_T || SymbolEqualityComparer.Default.Equals(definition, self)) return null;
+        if (named.TypeKind == TypeKind.Error) return named.Name.Length > 0 && named.Name != "var" ? "?" + named.Name : null;
+        return definition.ToDisplayString(NameFormat);
     }
 
     // An instance member couples to the type it is reached through, not to the base class that happens to declare it.

@@ -8,7 +8,7 @@ namespace Codemetr.CSharp;
 internal static class AnalysisEnrichment
 {
     public static AnalysisResult Apply(CSharpCompilation compilation, AnalysisResult result,
-        IReadOnlyCollection<string> excluded, string? typeQuery, CancellationToken cancellationToken)
+        IReadOnlyCollection<string> excluded, string? typeQuery, CancellationToken cancellationToken, bool captureLocations)
     {
         var whole = PartialTypeAggregation.Collect(compilation, result.Types, excluded, cancellationToken);
         var diagnostics = compilation.GetDiagnostics(cancellationToken).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToArray();
@@ -24,8 +24,13 @@ internal static class AnalysisEnrichment
         var sourceTypes = compilation.SyntaxTrees.SelectMany(tree => tree.GetRoot(cancellationToken).DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
             .Select(node => compilation.GetSemanticModel(node.SyntaxTree).GetDeclaredSymbol(node, cancellationToken)?.OriginalDefinition.ToDisplayString())
             .OfType<string>().ToArray();
-        return selected with { Dependencies = DependencyGraph.Build(selected.WholeTypes, sourceTypes),
-            Cohesion = CohesionAnalysis.Measure(compilation, selected.WholeTypes) };
+        var (graph, locations) = DependencyGraph.Build(selected.WholeTypes, sourceTypes, captureLocations);
+        return selected with
+        {
+            Dependencies = graph,
+            DependencyLocations = locations,
+            Cohesion = CohesionAnalysis.Measure(compilation, selected.WholeTypes),
+        };
     }
     static IReadOnlyList<AnalysisFileLimit> FileLimits(CSharpCompilation compilation, CancellationToken cancellationToken) =>
         compilation.SyntaxTrees.Select(tree => new AnalysisFileLimit(tree.FilePath,

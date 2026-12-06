@@ -39,7 +39,9 @@ internal static class PartialTypeAggregation
             part.GetLocation().GetLineSpan().StartLinePosition.Line + 1, CanMeasure(part, excluded, cancellationToken), part.SpanStart)).ToArray();
         var eligible = ordered.Where((_, index) => declarations[index].Measured).ToArray();
         if (eligible.Length == 0) return first with { Declarations = declarations };
-        var metrics = eligible.Select(part => TypeMeasurer.Measure(part, compilation.GetSemanticModel(part.SyntaxTree), part.SyntaxTree.FilePath)).ToArray();
+        var captureLocations = first.BoundReferences is not null;
+        var metrics = eligible.Select(part =>
+            TypeMeasurer.Measure(part, compilation.GetSemanticModel(part.SyntaxTree), part.SyntaxTree.FilePath, captureLocations)).ToArray();
         var members = metrics.SelectMany(type => type.Members).ToArray();
         var coupled = metrics.SelectMany(type => type.CoupledTypes).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         var tokens = eligible.SelectMany(OwnSyntax.Tokens).ToArray();
@@ -58,6 +60,7 @@ internal static class PartialTypeAggregation
             PublicMethodCount = metrics.Sum(type => type.PublicMethodCount) - DuplicatePublicParts(compilation, eligible), InstanceFieldCount = metrics.Sum(type => type.InstanceFieldCount),
             Members = members, Declarations = declarations,
             StrictCoupledTypes = metrics.SelectMany(type => type.StrictCoupledTypes).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
+            BoundReferences = captureLocations ? BoundTypeReferences.Merge(metrics) : null,
         };
     }
 

@@ -9,3 +9,84 @@ Exercise the CLI against paired source fixtures, then run the Release suite and 
 ## Review revisions
 
 Carry exact ambiguous graph identities from each measurement into the change report. Select a current cycle witness from the measured directed edges and label claims affected by ambiguity. Verify that only reordered unordered configuration collections normalize to the same fingerprint. Verify clone-line status across equally good alignments, bounded by the existing resource policy.
+
+## Reference evidence
+
+Reuse the strict coupling binder to record one actual reference per directed type edge on the after side. Follow logical-type aggregation and the existing induced graph to resolve type and namespace witness steps. Compare each step against the matching before graph. Retain the closed witness and its existing fields, and add ordered evidence alongside it. Qualify novelty using the cycle's existing ambiguity decision.
+
+The growth regression starts with a two-type cycle and an existing path to a third type. Only the return reference is introduced. Test both formats and exact repeatability. Exercise ambiguity and namespace projection separately from partial-declaration selection, including excluded context and inactive text. Run locked restore, Release build and tests, project capture, packing and the pinned published-tool self-guard.
+
+## Edge evidence review
+
+Owner: Alexander Bleissem. The repair stays on draft PR #31. The reviewed head is
+`5028707409f5749730b6c2a0a09a7e7ba7feaa7b`, the target is
+`f4cd535e190b6eb7abc63ed0887213b85763aa72`, and the review evidence SHA-256 is
+`a9bec083d64e677c7d0593dcae1f4509222496632a4f7dd1e3a9e80b1d73508f`.
+
+Use deterministic CLI regressions for all three findings. Resolve source identity
+within each compilation before projecting onto comparable graph names. Preserve
+ordinary analyze and check metrics. Validate relevant inferred binding against
+compiler recovery while retaining diagnostics and independent references. For
+merges, use directed paths between members of two retained groups to show the
+connection. Verify compatible output, repeatable JSON and text, and cost on the
+existing dense graph fixture before pushing the draft branch.
+
+### Dispositions
+
+- **CM31-01 resolved in T014.** Compare uses normalized source symbols from the
+  same compilation as its measured vertices. Both snapshots project the verified
+  edges onto the existing report names. This removes unsupported edges and their
+  cycle effects while preserving ordinary analyze and check output.
+- **CM31-02 resolved in T015.** Check the operation for the individual inference
+  expression only while seeking the first usable reference to a source symbol.
+  Reject invalid operations, including invalid descendants. This adds an
+  expression-local walk for implicit evidence. Existing compilation diagnostics
+  stay visible and independent references remain eligible.
+- **CM31-03 resolved in T016.** Join two deterministic directed paths between
+  members of distinct retained prior groups. Each path uses a breadth-first
+  traversal within the current group. The resulting closed walk may revisit
+  a vertex and must include a new edge because the groups were distinct before.
+
+T017 records the red and green results, scope compatibility and runtime
+measurements in [tasks.md](tasks.md#edge-evidence-review).
+
+### CM31-04 follow-up
+
+The independent comparison of `5028707409f5749730b6c2a0a09a7e7ba7feaa7b`
+and `8cd5e272ef7c1de32f717f7e659d68c77589db3f` found a missing
+`Client.Use -> Data.Store` edge at `Use.cs:3` for a bound static
+`var()` call in error-free source. The `literal-var-member` fixture and
+both JSON reports are in the independent review evidence directory
+`codemetr-edge-evidence-check-20261206-UfVDO9`.
+
+**CM31-04 resolved in T018.** The strict binder identifies the declaration's
+type node before checking inference recovery. The existing alias and explicit
+type binding checks still apply within those sites. See the [regression and
+verification results](tasks.md#cm31-04-follow-up).
+
+### CM31-05 follow-up
+
+The independent paired fixtures under
+`codemetr-edge-evidence-check-20261206-UfVDO9` show the same
+`Client.Use -> Data.Store` edge at `Use.cs:4` in successful and failed
+`ref var` and `scoped ref var` cases at
+`6a15109f65a0a9b5c0ccb62ccb9e1e58a852558d`. The two failed cases also
+report `CS1501` for `GetRef(42)`. The excluded factory participates
+in binding, so the call's owner cannot establish that measured edge.
+
+Follow the inner type through `ref` and `scoped` only when it is the
+wrapper's type child. Keep the declaration type-slot check and explicit
+alias handling. For a by-reference initializer, inspect the operation of
+the operand of `ref`. For foreach, inspect the collection expression
+through the existing binding check. This validates the operation that
+supplies the inferred type. Diagnostics about the surrounding declaration
+or use can still occur independently of that operation.
+
+T019 covers the four frozen inputs, `ref readonly`, ref foreach and a
+wrapped explicit alias. It also reruns the earlier inference and binding
+regressions and the Release and published-tool checks.
+
+**CM31-05 resolved in T019.** Compare follows the wrappers to the
+declaration's inference site and checks the existing operation rules
+there. The physical evidence still comes from the original type name.
+See the [paired replays and regression results](tasks.md#cm31-05-follow-up).

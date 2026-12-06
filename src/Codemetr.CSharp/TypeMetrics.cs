@@ -41,6 +41,7 @@ public sealed record TypeMetrics(
 {
     /// <summary>Coupling names from successful binding only; unresolved names remain explicitly prefixed.</summary>
     public IReadOnlyList<string> StrictCoupledTypes { get; init; } = [];
+    internal BoundTypeReferences? BoundReferences { get; init; }
     /// <summary>Declared namespace, excluding containing type names.</summary>
     public string Namespace { get; init; } = "";
 

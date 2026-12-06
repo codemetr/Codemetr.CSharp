@@ -17,3 +17,125 @@ At `2c6cb79`, the Release suite passed 227 tests. The project-capture integratio
 - [x] T010 Recheck the Release suite and the consumer replay on the review revision.
 
 The review fixtures failed on the original behavior and passed with the changes. The Release suite passed 235 tests, including the comparison fixtures. The project-capture integration, packaging and published-tool self-guard passed. In the consumer replay, the cycle witness passed through an added member and each step matched an observed directed edge. The snapshot duplication totals matched the published tool. Two files were listed without exact position deltas. The reported exact positions and the measured net change in those two files accounted for the full aggregate change.
+
+## Reference evidence
+
+- [x] T011 Pin failing CLI assertions for three-file growth, namespace evidence, eligible reference selection, and ambiguity in JSON and text.
+- [x] T012 Record evidence from the strict binding pass and report it with edge novelty and deterministic witness selection.
+- [x] T013 Document the evidence fields and verify Release tests, project capture, packing, and the published-tool self-guard.
+
+The four new or extended regression cases failed at `f4cd535e190b6eb7abc63ed0887213b85763aa72` because the evidence fields were absent. All nine architecture compare tests and all 238 Release tests passed after implementation. Locked restore, Release build and packing, project capture, and the full and diff checks with the pinned published tool (0.0.1) passed.
+
+The CLI replay identified the new `C.End -> A.Start` edge at `C/End.cs:4` and the existing edges at `A/Start.cs:3` and `B/Middle.cs:4`. Both formats produced identical output on repeated runs. Existing compare JSON fields matched the base on that fixture. Ordinary analyze and check output also matched the base byte-for-byte in both formats.
+
+## Edge evidence review
+
+| Task | Finding | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T014 | CM31-01 | P1 | Alexander Bleissem | Excluded and platform namesakes contribute no measured edge. A genuine file-local reference establishes novelty and points to its own line. |
+| T015 | CM31-02 | P2 | Alexander Bleissem | Failed and ambiguous inference contributes no edge. A later bound reference and a valid implicit-only reference retain their locations. |
+| T016 | CM31-03 | P2 | Alexander Bleissem | Both graph projections explain a merge with gained members, including a connector that must revisit an articulation vertex. |
+| T017 | CM31-01, CM31-02, CM31-03 | P1 | Alexander Bleissem | Record red and green evidence, output compatibility, representative runtime cost and the existing verification gates. |
+
+All four tasks are complete. The same 24 comparison cases produced 10 expected
+failures at `5028707409f5749730b6c2a0a09a7e7ba7feaa7b` and passed at
+`8cd5e272ef7c1de32f717f7e659d68c77589db3f`. The assertions are in
+[ArchitectureCompareEvidenceTests.cs](../../tests/Codemetr.CSharp.Tests/ArchitectureCompareEvidenceTests.cs).
+
+- **T014.** `ExcludedNamesakeDoesNotCreateAMeasuredEdgeOrCycle`,
+  `ARealFileLocalReferenceIsNewDespiteEarlierReferencesToAnExcludedNamesake`
+  and `InferenceFromPlatformNamesakeDoesNotEstablishALocalEdge` failed before and
+  passed after. The genuine file-local edge is new at `Z.cs:2` even with the
+  earlier context reference in both snapshots. Generic base, receiver and
+  reduced extension references also passed.
+- **T015.** `FailedInferenceAloneDoesNotEstablishAnEdge`,
+  `RecoveredInferenceDoesNotPreemptALaterBoundReference` and
+  `ImplicitBindingChecksTheForeachSourceAndOutCall` exercise recovered types
+  and retained diagnostics. The mixed fixture selects `Use.cs:5`.
+  `ValidImplicitTypeCanBeTheOnlyReferenceToTheTarget` and the successful
+  foreach and out cases confirm independent implicit evidence stays eligible.
+- **T016.** Both cases of `MergedWitnessConnectsBothPriorGroups` failed before
+  and passed after. The articulation case visits the connector twice and both
+  cases verify every witness step's endpoints, novelty and physical location
+  in both graph projections.
+- **T017.** Locked restore, Release build and all 253 Release tests passed.
+  Generator project capture and packing passed. The published Codemetr 0.0.1
+  full and diff guards passed with zero new findings. Four targeted replays
+  produced repeatable compare JSON and text and byte-identical ordinary
+  analyze and check output between the two revisions.
+
+Each timing and peak RSS is the median of three alternating runs per revision
+on Debian 13 x64 with .NET SDK 10.0.403. The two trees in each fixture are
+identical, and comparison output matched byte-for-byte across the revisions.
+
+| Fixture per snapshot | Reviewed head seconds / KiB | Repair seconds / KiB |
+| --- | ---: | ---: |
+| 192 types, 6,144 directed edges | 2.30 / 206,268 | 2.15 / 210,836 |
+| 193 types, 6,144 implicit references plus factory edges | 3.34 / 223,176 | 3.49 / 226,028 |
+
+The inference fixture exercises operation checks on both snapshots. Its
+measured overhead is specific to these graphs and does not establish a general
+runtime bound. The repair adds no gate.
+
+## CM31-04 follow-up
+
+| Task | Finding | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T018 | CM31-04 | P2 | Alexander Bleissem | Bound `var` methods, properties and explicit types retain their reference locations. Inference regressions and Release and published-tool verification pass. |
+
+T018 is complete. At `73f837eff6f03c8744deade85fcfdf85601b46cf`, the
+[four new cases](../../tests/Codemetr.CSharp.Tests/ArchitectureCompareEvidenceTests.cs)
+compiled without errors. The unqualified method, unqualified property and
+qualified type each failed with a missing edge. The explicit alias passed.
+All four cases passed with the correction. Each checks both endpoints and
+the physical location `Use.cs:3`.
+
+The independent method fixture returned `Client.Use -> Data.Store` at
+`Use.cs:3` again, with JSON byte-identical to the original PR report
+and repeatable text. The implicit-only, array and span foreach, and mixed
+deconstruction reports matched the repair outputs byte-for-byte. The invalid
+deconstruction retained `CS1501` and an empty edge list.
+
+All 28 architecture compare cases passed, including the original 24 review
+cases, and all 257 Release tests passed. Locked restore, Release build,
+generator project capture and local packing passed. The pinned published
+Codemetr 0.0.1 passed the full source check, diff check and help smoke test.
+
+## CM31-05 follow-up
+
+| Task | Finding | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T019 | CM31-05 | P2 | Alexander Bleissem | Valid wrapped inference supplies `Client.Use -> Data.Store` at `Use.cs:4`. Failed inference retains `CS1501` and supplies no edge. Ref readonly, ref foreach, a wrapped explicit alias and existing regressions pass. |
+
+T019 is complete. The four frozen fixture directories in
+`codemetr-edge-evidence-check-20261206-UfVDO9` are `implicit-ref-var`,
+`recovered-ref-var`, `implicit-scoped-ref-var` and
+`recovered-scoped-ref-var`. The SHA-256 of their combined
+`sha256sum` listing in ordinal path order is
+`1d8e9143a22f7779b29c17d281f8d4ed0f7954f3681b2dcd9b0b30cd9e6d184f`.
+
+A fresh Release build of `6a15109f65a0a9b5c0ccb62ccb9e1e58a852558d`
+reproduced the four reports. Both invalid inputs had the same edge as
+their valid counterparts, plus `CS1501`. The four invalid forms in the
+[new CLI regressions](../../tests/Codemetr.CSharp.Tests/ArchitectureCompareEvidenceTests.cs)
+failed on that implementation. The four valid forms and the wrapped
+explicit alias passed.
+
+All nine regressions passed with the correction. Both frozen valid
+reports matched byte-for-byte, with `Client.Use -> Data.Store` at
+`Use.cs:4`. Both frozen invalid reports retained `CS1501` and had empty
+layer edge lists. The additional `ref readonly var` and span ref foreach
+pairs showed the same behavior. The wrapped explicit alias retained its
+edge and the initializer's `CS1501`, since the alias supplies the type
+independently.
+
+The earlier implicit-only, array and span foreach, deconstruction, and
+bound method CLI reports matched byte-for-byte. The existing suite also
+covered ordinary failed inference, out arguments, and a bound property
+named `var`. Ordinary analyze and check JSON and text matched the prior
+head on the failed `scoped ref var` input.
+
+Locked restore, Release build, all 37 architecture comparison tests and
+all 266 Release tests passed. Generator project capture and local packing
+passed. The pinned published Codemetr 0.0.1 passed the full source check,
+diff check and help smoke test.

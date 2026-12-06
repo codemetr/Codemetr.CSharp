@@ -19,6 +19,24 @@ A PR reviewer can compare two complete C# source trees with one Codemetr command
 ## Review of the comparison contract
 
 - **FR-006** Treat ambiguous type identities as a limit on the affected graph comparison. A cycle that relies on such an identity, and an edge involving it, are visible as uncertain observations. A namespace cycle or layer-level relationship may also be uncertain when its scope contains an ambiguous identity. Unrelated deltas remain available.
-- **FR-007** Use a closed witness that explains the delta. Where a cycle has gained a member, the witness passes through a gained member. For merged groups it demonstrates a newly connected part of the cycle.
+- **FR-007** Use a closed witness that explains the delta. A grown or reshaped cycle's witness passes through a gained member. For merged groups it demonstrates a newly connected part of the cycle.
 - **FR-008** Suppress exact per-line deltas when equally good source-line mappings disagree on whether a clone position changed. Retain the snapshot totals and identify affected files.
 - **FR-009** Accept equivalent reordering of unordered configuration collections. Preserve override order and refuse automatic comparison when it differs.
+
+## Reference evidence
+
+- **FR-010** Each reported cross-layer type edge and each consecutive edge of a displayed cycle witness carries a root-relative after-tree file and a one-based physical line. The location comes from a successfully bound Roslyn reference that contributed to that edge in the measured graph. If multiple references qualify, choose by ordinal path, physical line, then ordinal concrete type endpoints.
+- **FR-011** Each witness step identifies its concrete type endpoints and marks whether its directed edge is new. For namespace witnesses, novelty compares the projected namespace pair. For a `notComparable` cycle, the reference remains visible and the novelty marker is unknown. A grown cycle witness includes a new edge with evidence even when its old short loop survives.
+- **FR-012** Preserve the induced graph's vertex selection and the existing compare fields, scope disclosures, and exit semantics. Compare edge eligibility uses the bound evidence rules below. Ordinary analyze and check retain their graph and metrics. Evidence follows the existing eligibility rules for partial declarations, excluded sources, and inactive branches.
+
+### Evidence acceptance
+
+A three-file group grows when one new reference closes a path that already leaves the old group. The JSON and text identify that reference and distinguish it from both pre-existing witness steps. Verify concrete type evidence in a namespace witness, stable reference selection across partial files and multiple references, physical lines under `#line`, and an unknown novelty marker under ambiguity. The partial-type fixture uses a bound call whose target type is absent from the source line and an earlier call with a rejected candidate.
+
+## Edge evidence review
+
+- **CM31-01** Both snapshots admit a compare edge only when the bound reference's normalized Roslyn symbol is the measured target symbol in that compilation. A display-name collision with excluded or platform code cannot support an edge. A genuine later reference still supplies its physical location and can establish novelty.
+- **CM31-02** An inferred type recovered from a failed or ambiguous binding cannot support a compare edge. A genuinely bound implicit type remains eligible, and a failure elsewhere in the source does not disqualify an independently bound reference.
+- **CM31-03** A merged cycle's witness visits members from two distinct retained prior groups and closes along observed edges. A connector may revisit a vertex. The gained-member rule applies to growth and reshaping.
+- **CM31-04** Apply the inference recovery check only when a bound `var` serves as an inferred type at a declaration site. Keep bound members named `var` and explicit types, including aliases named `var`, eligible at their physical reference locations.
+- **CM31-05** Apply the inference check to an inferred `var` type under `ref`, `ref readonly`, or `scoped` wrappers, including by-reference foreach declarations. A successful inference can establish an edge at the physical `var` location. A failed operation supplying the inferred type retains its compiler diagnostic and supplies no edge. A bound explicit type remains eligible even if its initializer fails.

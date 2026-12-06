@@ -32,7 +32,7 @@ public static class CodeAnalyzer
 
     internal static AnalysisResult AnalyzeCore(IReadOnlyList<SourceDocument> documents, IReadOnlyList<SourceDocument>? context,
         string? typeQuery, CancellationToken cancellationToken, IReadOnlyCollection<string> excluded,
-        Action<CSharpCompilation, AnalysisResult>? observe)
+        Action<CSharpCompilation, AnalysisResult>? observe, bool captureLocations = false)
     {
         ArgumentNullException.ThrowIfNull(documents);
         var errors = new List<ParseError>();
@@ -69,13 +69,13 @@ public static class CodeAnalyzer
                 inactive.Add(item.Document.Path);
             var topLevel = root.Members.OfType<GlobalStatementSyntax>().ToArray();
             if (topLevel.Length > 0 && (simpleName is null || simpleName == "Program"))
-                types.Add((topLevel[0].SpanStart, TypeMeasurer.MeasureTopLevel(topLevel, model, item.Document.Path)));
+                types.Add((topLevel[0].SpanStart, TypeMeasurer.MeasureTopLevel(topLevel, model, item.Document.Path, captureLocations)));
             // Extension blocks belong to their enclosing static class.
             foreach (var declaration in root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Where(d => d is not ExtensionBlockDeclarationSyntax))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (simpleName is not null && declaration.Identifier.ValueText != simpleName) continue;
-                types.Add((declaration.SpanStart, TypeMeasurer.Measure(declaration, model, item.Document.Path)));
+                types.Add((declaration.SpanStart, TypeMeasurer.Measure(declaration, model, item.Document.Path, captureLocations)));
                 if (DuplicateDeclaration(compilation, model, declaration, cancellationToken) is { } duplicate) duplicates.Add(duplicate);
             }
         });
@@ -86,7 +86,7 @@ public static class CodeAnalyzer
             types.OrderBy(type => type.Metrics.File, StringComparer.Ordinal).ThenBy(type => type.Start).Select(type => type.Metrics).ToArray(),
             errors, documents.Count) { Warnings = duplicates.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Concat(InactiveWarning(inactive)).ToArray(),
             FilesWithInactiveCode = inactive.Order(StringComparer.Ordinal).ToArray() };
-        var analysis = AnalysisEnrichment.Apply(compilation, result, excluded, typeQuery, cancellationToken);
+        var analysis = AnalysisEnrichment.Apply(compilation, result, excluded, typeQuery, cancellationToken, captureLocations);
         observe?.Invoke(compilation, analysis);
         return analysis;
     }

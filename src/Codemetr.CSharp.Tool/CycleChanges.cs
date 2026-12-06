@@ -1,21 +1,20 @@
 namespace Codemetr.CSharp.Tool;
 
 internal sealed record CycleChange(string Change, DependencyCycle Cycle, IReadOnlyList<IReadOnlyList<string>> PreviousGroups,
-    IReadOnlyList<string> AddedMembers, IReadOnlyList<string> AmbiguousTypes);
+    IReadOnlyList<string> AddedMembers, IReadOnlyList<string> AmbiguousTypes, IReadOnlyList<WitnessEdge> WitnessEdges);
 
 internal sealed record CycleChanges(IReadOnlyList<CycleChange> Types, IReadOnlyList<CycleChange> Namespaces)
 {
-    public static CycleChanges Measure(DependencyGraph before, DependencyGraph after, IReadOnlyList<AmbiguousType> ambiguities)
+    public static CycleChanges Measure(ComparisonSource before, ComparisonSource after, IReadOnlyList<AmbiguousType> ambiguities)
     {
-        var typeEdges = after.Types.ToDictionary(node => node.Type, node => node.Outgoing.ToArray(), StringComparer.Ordinal);
         var byType = ambiguities.ToLookup(item => item.Type, item => item.Type, StringComparer.Ordinal);
         var byNamespace = ambiguities.ToLookup(item => item.Namespace, item => item.Type, StringComparer.Ordinal);
-        return new(Compare(before.TypeCycles, after.TypeCycles, typeEdges, byType),
-            Compare(before.NamespaceCycles, after.NamespaceCycles, DependencyGraph.NamespaceEdges(after.Types), byNamespace));
+        return new(Compare(before.Graph.TypeCycles, after.Graph.TypeCycles, CycleEdges.ForTypes(before, after), byType),
+            Compare(before.Graph.NamespaceCycles, after.Graph.NamespaceCycles, CycleEdges.ForNamespaces(before, after), byNamespace));
     }
 
     static IReadOnlyList<CycleChange> Compare(IReadOnlyList<DependencyCycle> before, IReadOnlyList<DependencyCycle> after,
-        IReadOnlyDictionary<string, string[]> edges, ILookup<string, string> ambiguities)
+        CycleEdges edges, ILookup<string, string> ambiguities)
     {
         // Each identity belongs to at most one strongly connected group on either side.
         var formerGroups = before.SelectMany((group, index) => group.Nodes.Select(node => (node, index)))
@@ -24,7 +23,7 @@ internal sealed record CycleChanges(IReadOnlyList<CycleChange> Types, IReadOnlyL
     }
 
     static CycleChange? CompareCycle(DependencyCycle current, IReadOnlyList<DependencyCycle> before, Dictionary<string, int> formerGroups,
-        IReadOnlyDictionary<string, string[]> edges, ILookup<string, string> ambiguities)
+        CycleEdges edges, ILookup<string, string> ambiguities)
     {
         // One shared member cannot establish a previously cyclic relationship among current members.
         var related = current.Nodes.Where(formerGroups.ContainsKey).GroupBy(node => formerGroups[node])
@@ -35,7 +34,8 @@ internal sealed record CycleChanges(IReadOnlyList<CycleChange> Types, IReadOnlyL
         var known = previous.SelectMany(nodes => nodes).ToHashSet(StringComparer.Ordinal);
         var affected = current.Nodes.Concat(known).SelectMany(node => ambiguities[node])
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
-        if (affected.Length > 0) return new(ArchitectureChanges.NotComparable, current, previous, [], affected);
+        if (affected.Length > 0)
+            return new(ArchitectureChanges.NotComparable, current, previous, [], affected, edges.Evidence(current.Witness, comparable: false));
 
         var change = previous.Length switch
         {
@@ -44,23 +44,10 @@ internal sealed record CycleChanges(IReadOnlyList<CycleChange> Types, IReadOnlyL
             _ => related[0].Count() == previous[0].Count ? "grown" : "reshaped",
         };
         var added = current.Nodes.Where(node => !known.Contains(node)).ToArray();
-        var witness = Explain(current, edges, formerGroups, added);
-        return new(change, current with { Witness = witness }, previous, added, []);
-    }
-
-    static IReadOnlyList<string> Explain(DependencyCycle current, IReadOnlyDictionary<string, string[]> edges,
-        Dictionary<string, int> formerGroups, IReadOnlyList<string> added)
-    {
-        if (added.Count > 0) return StrongComponents.Witness(current.Nodes, edges, added[0]);
-
-        // A merge can add no members to the union. A cross-group edge on the witness still explains it.
-        var members = current.Nodes.ToHashSet(StringComparer.Ordinal);
-        foreach (var from in current.Nodes)
-        {
-            var fromGroup = formerGroups.GetValueOrDefault(from, -1);
-            var to = edges[from].FirstOrDefault(target => members.Contains(target) && formerGroups.GetValueOrDefault(target, -1) != fromGroup);
-            if (to is not null) return StrongComponents.Witness(current.Nodes, edges, from, to);
-        }
-        return current.Witness;
+        // For growth or reshaping, an old-only loop through an added member would imply another retained prior group.
+        var witness = related.Length > 1
+            ? StrongComponents.ConnectingWitness(current.Nodes, edges.Current, related[0].First(), related[1].First())
+            : StrongComponents.Witness(current.Nodes, edges.Current, added[0]);
+        return new(change, current with { Witness = witness }, previous, added, [], edges.Evidence(witness, comparable: true));
     }
 }
