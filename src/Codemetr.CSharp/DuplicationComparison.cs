@@ -10,6 +10,6 @@ public sealed record DuplicationFileChange(string File, IReadOnlyList<int> Added
 /// <param name="Before">The prior measured counts.</param>
 /// <param name="After">The current measured counts.</param>
 /// <param name="Files">Files with added or removed duplicate line positions.</param>
-/// <param name="UncomparedFiles">Files with invalid syntax or too many line edits to align.</param>
+/// <param name="UncomparedFiles">Files with invalid syntax, uncertain positions or too many line edits to align.</param>
 public sealed record DuplicationComparison(DuplicationLineMetrics Before, DuplicationLineMetrics After,
     IReadOnlyList<DuplicationFileChange> Files, IReadOnlyList<string> UncomparedFiles);

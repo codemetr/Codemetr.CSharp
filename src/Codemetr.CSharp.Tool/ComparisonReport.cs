@@ -13,11 +13,11 @@ internal sealed record ComparisonReport(int Schema, string Tool, string Version,
         var (config, settings) = ComparisonSettings.Read(options, beforeRoot, afterRoot);
         var before = ComparisonSource.Measure(beforeRoot, "before", options.BeforeRevision, config, options.Layers);
         var after = ComparisonSource.Measure(afterRoot, "after", options.AfterRevision, config, options.Layers);
+        var ambiguities = before.Ambiguities.Concat(after.Ambiguities).Distinct().ToArray();
+        var cycles = CycleChanges.Measure(before.Graph, after.Graph, ambiguities);
         var report = new ComparisonReport(1, "codemetr-csharp", CodemetrService.Version, CompareOptions.Command,
             before.Graph.Scope, Environment.Version.ToString(), settings, before.Side, after.Side,
-            ArchitectureChanges.Cycles(before.Graph.TypeCycles, after.Graph.TypeCycles),
-            ArchitectureChanges.Cycles(before.Graph.NamespaceCycles, after.Graph.NamespaceCycles),
-            ArchitectureChanges.LayerEdges(before.Graph, after.Graph, options.Layers),
+            cycles.Types, cycles.Namespaces, ArchitectureChanges.LayerEdges(before.Graph, after.Graph, options.Layers, before.Ambiguities),
             DuplicationAnalyzer.Compare(before.Documents, after.Documents, options.MinimumTokens));
         if (options.Format == CliOptions.Text) ComparisonText.Write(report, output);
         else output.WriteLine(JsonSerializer.Serialize(report, CodemetrJson.Options));

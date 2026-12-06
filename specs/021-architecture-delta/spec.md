@@ -15,3 +15,10 @@ A PR reviewer can compare two complete C# source trees with one Codemetr command
 - An existing cycle can grow while the number of cyclic groups stays constant. The report shows its actual added members and related prior group, plus newly coupled types even when their layer pair already existed.
 - Inserting whitespace or a comment line above a clone keeps the existing duplicate positions matched. A previously non-duplicated line in an unchanged file can become duplicated through a new counterpart.
 - Replay a consumer refactoring with known totals. Confirm that the comparison detects a growing cycle and local duplicate additions despite a lower repository total. Verify matching snapshot counts against the published tool and inspect the source-only scope.
+
+## Review of the comparison contract
+
+- **FR-006** Treat ambiguous type identities as a limit on the affected graph comparison. A cycle that relies on such an identity, and an edge involving it, are visible as uncertain observations. A namespace cycle or layer-level relationship may also be uncertain when its scope contains an ambiguous identity. Unrelated deltas remain available.
+- **FR-007** Use a closed witness that explains the delta. Where a cycle has gained a member, the witness passes through a gained member. For merged groups it demonstrates a newly connected part of the cycle.
+- **FR-008** Suppress exact per-line deltas when equally good source-line mappings disagree on whether a clone position changed. Retain the snapshot totals and identify affected files.
+- **FR-009** Accept equivalent reordering of unordered configuration collections. Preserve override order and refuse automatic comparison when it differs.

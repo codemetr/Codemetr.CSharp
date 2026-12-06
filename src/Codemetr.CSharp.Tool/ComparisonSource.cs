@@ -10,7 +10,8 @@ internal sealed record ComparisonSide(string? Revision, string SourceSha256, int
     AnalysisCompleteness? Completeness, IReadOnlyList<string> AmbiguousTypes, IReadOnlyList<string> UnassignedNamespaces,
     IReadOnlyList<string> Warnings);
 
-internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents, DependencyGraph Graph, ComparisonSide Side)
+internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents, DependencyGraph Graph, ComparisonSide Side,
+    IReadOnlyList<AmbiguousType> Ambiguities)
 {
     public static ComparisonSource Measure(string root, string side, string? revision, CodemetrConfig config, IReadOnlyList<LayerMapping> layers)
     {
@@ -23,9 +24,12 @@ internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents,
             throw new InvalidDataException($"Comparison input '{side}' has {result.ParseErrors.Count} file(s) with syntax errors; first at {error.File}:{error.Line} ({error.Id})");
         var graph = result.Dependencies ?? throw new InvalidOperationException("Missing source dependency graph");
         var findings = config.AggregatePartialTypes ? GuardEvaluator.EvaluateWhole(result.WholeTypes, config) : GuardEvaluator.Evaluate(result.Types, config);
+        var ambiguousNames = graph.AmbiguousTypes.ToHashSet(StringComparer.Ordinal);
+        var ambiguities = result.WholeTypes.Where(type => ambiguousNames.Contains(type.FullName))
+            .Select(type => new AmbiguousType(type.FullName, type.Namespace)).Distinct().ToArray();
         return new(documents, graph, new(revision, Fingerprint(documents, context), documents.Count, skipped.ToArray(),
             context.Length, result.Types.Count, findings.Count, graph.TypeCycles.Count, graph.NamespaceCycles.Count,
-            result.Completeness, graph.AmbiguousTypes, ArchitectureChanges.Unassigned(graph, layers), result.Warnings));
+            result.Completeness, graph.AmbiguousTypes, ArchitectureChanges.Unassigned(graph, layers), result.Warnings), ambiguities);
     }
 
     public static string Root(string supplied, string side)
@@ -73,7 +77,7 @@ internal sealed record ComparisonSettings(string ConfigSha256, IReadOnlyList<str
 {
     public static (CodemetrConfig Config, ComparisonSettings Settings) Read(CompareOptions options, string before, string after)
     {
-        var config = options.Config is { } file ? CodemetrConfig.Load(Path.GetFullPath(file)) : Automatic(before, after);
+        var config = options.Config is { } file ? Normalize(CodemetrConfig.Load(Path.GetFullPath(file))) : Automatic(before, after);
         if (config.Context.Any(directory => OutsideRoot(before, directory) || OutsideRoot(after, directory)))
             throw new InvalidDataException("Comparison context directories must be relative to and contained in both source roots");
         var digest = Convert.ToHexStringLower(SHA256.HashData(Serialize(config)));
@@ -82,11 +86,21 @@ internal sealed record ComparisonSettings(string ConfigSha256, IReadOnlyList<str
 
     static CodemetrConfig Automatic(string before, string after)
     {
-        var first = CodemetrService.LoadConfig(before, null);
-        var second = CodemetrService.LoadConfig(after, null);
+        var first = Normalize(CodemetrService.LoadConfig(before, null));
+        var second = Normalize(CodemetrService.LoadConfig(after, null));
         return Serialize(first).AsSpan().SequenceEqual(Serialize(second)) ? first
             : throw new InvalidDataException("Source roots are not comparable because their automatic codemetr.json settings differ; supply one shared --config FILE");
     }
+
+    static CodemetrConfig Normalize(CodemetrConfig config) => config with
+    {
+        Context = Unordered(config.Context),
+        Exclude = Unordered(config.Exclude),
+        DependencyBoundaries = config.DependencyBoundaries.Distinct().OrderBy(rule => rule.FromNamespace, StringComparer.Ordinal)
+            .ThenBy(rule => rule.ForbiddenNamespace, StringComparer.Ordinal).ToArray(),
+    };
+
+    static string[] Unordered(IEnumerable<string> values) => values.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
 
     static bool OutsideRoot(string root, string directory)
     {

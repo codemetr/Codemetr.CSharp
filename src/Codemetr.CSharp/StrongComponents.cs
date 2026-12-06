@@ -13,7 +13,7 @@ internal static class StrongComponents
         visited.Clear();
         return GraphTraversal.ReachableGroups(order.AsEnumerable().Reverse(), reverse, visited)
             .Where(group => group.Length > 1 || edges[group[0]].Contains(group[0], StringComparer.Ordinal))
-            .Select(group => new DependencyCycle(group, Witness(group, edges)))
+            .Select(group => new DependencyCycle(group, Witness(group, edges, group[0])))
             .OrderBy(cycle => cycle.Nodes[0], StringComparer.Ordinal).ToArray();
     }
 
@@ -30,13 +30,14 @@ internal static class StrongComponents
         }
     }
 
-    static IReadOnlyList<string> Witness(string[] group, IReadOnlyDictionary<string, string[]> edges)
+    internal static IReadOnlyList<string> Witness(IReadOnlyList<string> group, IReadOnlyDictionary<string, string[]> edges,
+        string start, string? firstTarget = null)
     {
         var allowed = group.ToHashSet(StringComparer.Ordinal);
-        var start = group[0];
         var pending = new Queue<string>();
         var previous = new Dictionary<string, string?>(StringComparer.Ordinal) { [start] = null };
-        pending.Enqueue(start);
+        if (firstTarget is not null) previous.Add(firstTarget, start);
+        pending.Enqueue(firstTarget ?? start);
         while (pending.TryDequeue(out var current))
         {
             foreach (var next in edges[current].Where(allowed.Contains))

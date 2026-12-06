@@ -12,9 +12,7 @@ internal static class ComparisonText
         OutputSide(output, "After", report.After);
         OutputCycles(output, "Type cycles", report.TypeCycles);
         OutputCycles(output, "Namespace cycles", report.NamespaceCycles);
-        output.WriteLine($"New cross-layer type edges: {report.LayerEdges.Count} ({(settings.Layers.Count == 0 ? "layers are namespaces" : "configured layers")})");
-        foreach (var edge in report.LayerEdges)
-            output.WriteLine($"  {LayerName(edge.FromLayer)} -> {LayerName(edge.ToLayer)}{(edge.NewRelationship ? " (new layer relationship)" : "")}: {edge.FromType} -> {edge.ToType}");
+        OutputLayerEdges(output, report.LayerEdges, settings.Layers.Count == 0);
         OutputDuplication(output, report.Duplication);
     }
 
@@ -34,8 +32,9 @@ internal static class ComparisonText
 
     static void OutputCycles(TextWriter output, string heading, IReadOnlyList<CycleChange> cycles)
     {
-        output.WriteLine($"{heading} with added cyclic relationships: {cycles.Count}");
-        foreach (var cycle in cycles)
+        var uncertain = cycles.Where(cycle => cycle.Change == ArchitectureChanges.NotComparable).ToArray();
+        output.WriteLine($"{heading} with added cyclic relationships: {cycles.Count - uncertain.Length}");
+        foreach (var cycle in cycles.Where(cycle => cycle.Change != ArchitectureChanges.NotComparable))
         {
             var previousSizes = cycle.PreviousGroups.Count == 0 ? "0" : string.Join(" + ", cycle.PreviousGroups.Select(group => group.Count));
             output.WriteLine($"  {cycle.Change} {previousSizes} -> {cycle.Cycle.Nodes.Count}: {string.Join(" -> ", cycle.Cycle.Witness.Select(LayerName))}");
@@ -45,7 +44,36 @@ internal static class ComparisonText
                 foreach (var group in cycle.PreviousGroups)
                     output.WriteLine($"    Previous group: {string.Join(", ", group.Select(LayerName))}");
         }
+        if (uncertain.Length == 0) return;
+        output.WriteLine($"{heading} not safely comparable: {uncertain.Length}");
+        foreach (var cycle in uncertain)
+            output.WriteLine($"  {string.Join(" -> ", cycle.Cycle.Witness.Select(LayerName))} ({AmbiguousTypes(cycle.AmbiguousTypes)})");
     }
+
+    static void OutputLayerEdges(TextWriter output, IReadOnlyList<LayerEdgeChange> edges, bool namespaced)
+    {
+        var uncertain = edges.Where(edge => edge.ComparisonStatus == ArchitectureChanges.NotComparable).ToArray();
+        output.WriteLine($"New cross-layer type edges: {edges.Count - uncertain.Length} ({(namespaced ? "layers are namespaces" : "configured layers")})");
+        foreach (var edge in edges.Where(edge => edge.ComparisonStatus != ArchitectureChanges.NotComparable))
+        {
+            var relationship = edge.NewRelationship switch
+            {
+                true => " (new layer relationship)",
+                false => "",
+                null => $" (layer relationship not safely comparable, {AmbiguousTypes(edge.AmbiguousTypes)})",
+            };
+            output.WriteLine($"  {LayerEdgeLabel(edge)}{relationship}");
+        }
+        if (uncertain.Length == 0) return;
+        output.WriteLine($"Cross-layer type edges not safely comparable: {uncertain.Length}");
+        foreach (var edge in uncertain)
+            output.WriteLine($"  {LayerEdgeLabel(edge)} ({AmbiguousTypes(edge.AmbiguousTypes)})");
+    }
+
+    static string LayerEdgeLabel(LayerEdgeChange edge) =>
+        $"{LayerName(edge.FromLayer)} -> {LayerName(edge.ToLayer)}: {edge.FromType} -> {edge.ToType}";
+
+    static string AmbiguousTypes(IReadOnlyList<string> types) => $"ambiguous types: {string.Join(", ", types)}";
 
     static void OutputDuplication(TextWriter output, DuplicationComparison duplication)
     {
@@ -58,7 +86,7 @@ internal static class ComparisonText
             if (file.RemovedLines.Count > 0) output.WriteLine($"    Before: {string.Join(", ", LineRanges(file.RemovedLines))}");
         }
         if (duplication.UncomparedFiles.Count > 0)
-            output.WriteLine($"  No per-line comparison for: {string.Join(", ", duplication.UncomparedFiles)}");
+            output.WriteLine($"  No exact per-line comparison for: {string.Join(", ", duplication.UncomparedFiles)}");
     }
 
     static IEnumerable<string> LineRanges(IReadOnlyList<int> lines)

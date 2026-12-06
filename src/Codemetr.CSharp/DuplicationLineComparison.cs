@@ -35,13 +35,8 @@ internal static class DuplicationLineComparison
         if (before is null || after is null)
             return new DuplicationFileChange(path, after?.Positions ?? [], before?.Positions ?? []);
 
-        var removed = new HashSet<int>(before.Positions);
-        var added = new HashSet<int>(after.Positions);
-        var matched = PhysicalLineAlignment.Match(before.Text, after.Text, (oldLine, newLine) =>
-        {
-            if (removed.Contains(oldLine) && added.Remove(newLine))
-                removed.Remove(oldLine);
-        }, cancellationToken);
-        return matched ? new DuplicationFileChange(path, added.Order().ToArray(), removed.Order().ToArray()) : null;
+        var positions = new CloneLineTracker(before.Positions, after.Positions);
+        return PhysicalLineAlignment.Observe(before.Text, after.Text, positions, cancellationToken)
+            ? new DuplicationFileChange(path, positions.Added, positions.Removed) : null;
     }
 }

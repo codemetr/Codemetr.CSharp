@@ -2,19 +2,24 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Codemetr.CSharp;
 
-/// <summary>Aligns equal physical lines using a shortest insertion and deletion edit script.</summary>
+/// <summary>Finds the shortest physical line edit distance before checking clone position certainty.</summary>
 internal sealed class PhysicalLineAlignment(string[] before, string[] after, CancellationToken cancellationToken)
 {
-    // The edit trace is quadratic in the edit distance. The work bound also limits repeated comparisons of long common runs.
     const int MaximumEditDistance = 2_048;
     int comparisonsAvailable = 8_000_000;
-    readonly List<int[]> trace = [];
 
-    internal static bool Match(TextLineCollection before, TextLineCollection after, Action<int, int> match,
+    internal static bool Observe(TextLineCollection before, TextLineCollection after, CloneLineTracker lines,
         CancellationToken cancellationToken)
     {
-        var alignment = new PhysicalLineAlignment(ReadLines(before, cancellationToken), ReadLines(after, cancellationToken), cancellationToken);
-        return alignment.Match(match);
+        var previous = ReadLines(before, cancellationToken);
+        var current = ReadLines(after, cancellationToken);
+        var edits = new PhysicalLineAlignment(previous, current, cancellationToken).MeasureDistance();
+        if (edits is null) return false;
+        if (edits.Value != 0)
+            return OptimalLineAlignment.Observe(previous, current, edits.Value, lines, cancellationToken);
+
+        lines.MatchUnchangedFile();
+        return true;
     }
 
     static string[] ReadLines(TextLineCollection lines, CancellationToken cancellationToken)
@@ -28,29 +33,27 @@ internal sealed class PhysicalLineAlignment(string[] before, string[] after, Can
         return text;
     }
 
-    bool Match(Action<int, int> match)
+    int? MeasureDistance()
     {
-        if (Math.Abs(before.Length - after.Length) > MaximumEditDistance) return false;
-        for (var edits = 0; edits <= MaximumEditDistance; edits++)
+        if (Math.Abs(before.Length - after.Length) > MaximumEditDistance) return null;
+        var maximum = Math.Min(before.Length + after.Length, MaximumEditDistance);
+        var previous = new int[maximum + 1];
+        var frontier = new int[maximum + 1];
+        for (var edits = 0; edits <= maximum; edits++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var frontier = new int[edits + 1];
-            for (var index = 0; index < frontier.Length; index++)
+            for (var index = 0; index <= edits; index++)
             {
                 var diagonal = Diagonal(index, edits);
-                var start = edits == 0 ? 0 : Advance(index, edits).Before;
+                var start = edits == 0 ? 0 : Advance(previous, index, edits);
                 var end = Extend(start, diagonal);
-                if (comparisonsAvailable < 0) return false;
-                if (end == before.Length && end - diagonal == after.Length)
-                {
-                    Replay(edits, match);
-                    return true;
-                }
+                if (comparisonsAvailable < 0) return null;
+                if (end == before.Length && end - diagonal == after.Length) return edits;
                 frontier[index] = end;
             }
-            trace.Add(frontier);
+            (previous, frontier) = (frontier, previous);
         }
-        return false;
+        return null;
     }
 
     int Extend(int oldIndex, int diagonal)
@@ -68,35 +71,14 @@ internal sealed class PhysicalLineAlignment(string[] before, string[] after, Can
         return oldIndex;
     }
 
-    (int Before, bool IsDeletion) Advance(int index, int edits)
+    int Advance(int[] previous, int index, int edits)
     {
-        var previous = trace[edits - 1];
         var fromDeletion = index > 0 ? previous[index - 1] : -1;
         var fromInsertion = index < edits ? previous[index] : -1;
         var diagonal = Diagonal(index, edits);
         var deletion = fromDeletion >= 0 && fromDeletion < before.Length ? fromDeletion + 1 : -1;
         var insertion = fromInsertion >= 0 && fromInsertion - diagonal <= after.Length ? fromInsertion : -1;
-        // When both edits reach the same coordinate, consistently follow the deletion.
-        return deletion >= insertion ? (deletion, true) : (insertion, false);
-    }
-
-    void Replay(int edits, Action<int, int> match)
-    {
-        var oldLine = before.Length;
-        var newLine = after.Length;
-        while (edits > 0)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var index = (oldLine - newLine + edits) / 2;
-            var (start, deletion) = Advance(index, edits);
-            while (oldLine > start)
-                match(oldLine--, newLine--);
-            if (deletion) oldLine--;
-            else newLine--;
-            edits--;
-        }
-        while (oldLine > 0)
-            match(oldLine--, newLine--);
+        return Math.Max(deletion, insertion);
     }
 
     static int Diagonal(int index, int edits) => 2 * index - edits;

@@ -6,4 +6,14 @@
 - [x] T004 Expose advisory JSON and text reports and document preparation of PR inputs.
 - [x] T005 Run the Release verification and replay the consumer refactoring with the candidate command.
 
-The Release suite passed 227 tests. The project-capture integration, packaging and published-tool self-guard passed. The consumer replay matched the published snapshot counts, reported the growing cycle and cross-namespace type edges, and accounted for the duplicate-line total without unaligned files.
+At `2c6cb79`, the Release suite passed 227 tests. The project-capture integration, packaging and published-tool self-guard passed. The consumer replay matched the published snapshot counts, reported the growing cycle and cross-namespace type edges, and accounted for the duplicate-line total without unaligned files.
+
+## Review of `2c6cb79`
+
+- [x] T006 Reproduce and qualify cycle and edge claims when a duplicate source identity is removed.
+- [x] T007 Reproduce ambiguous repeated-line alignment and withhold disputed duplicate positions.
+- [x] T008 Reproduce and improve the unhelpful cycle witness on growth.
+- [x] T009 Reproduce and accept reordered exclusions while maintaining override precedence.
+- [x] T010 Recheck the Release suite and the consumer replay on the review revision.
+
+The review fixtures failed on the original behavior and passed with the changes. The Release suite passed 235 tests, including the comparison fixtures. The project-capture integration, packaging and published-tool self-guard passed. In the consumer replay, the cycle witness passed through an added member and each step matched an observed directed edge. The snapshot duplication totals matched the published tool. Two files were listed without exact position deltas; the remaining exact positions and the two files’ measured net change accounted for the full aggregate change.

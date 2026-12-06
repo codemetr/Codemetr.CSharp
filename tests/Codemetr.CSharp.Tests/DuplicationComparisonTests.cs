@@ -75,6 +75,54 @@ public sealed class DuplicationComparisonTests
         Assert.DoesNotContain(result.Files, file => file.File == "A.cs");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RepeatedLineIsUncomparedWhenItsDuplicateStatusDependsOnAlignment(bool reverse)
+    {
+        SourceDocument[] original = [new("A.cs", Calls), new("B.cs", Calls)];
+        SourceDocument[] inserted = [new("A.cs", "One();\n" + Calls), original[1]];
+
+        var result = DuplicationAnalyzer.Compare(reverse ? inserted : original, reverse ? original : inserted, minimumTokens: 8);
+
+        Assert.Equal(4, result.Before.DuplicatedLines);
+        Assert.Equal(4, result.After.DuplicatedLines);
+        Assert.Empty(result.Files);
+        Assert.Equal(["A.cs"], result.UncomparedFiles);
+    }
+
+    [Fact]
+    public void RepeatedContextDoesNotHideCertainDuplicateChanges()
+    {
+        var counterpart = new SourceDocument("B.cs", Calls);
+        SourceDocument[] before = [new("A.cs", "// Repeat\n" + Calls + "\nOld();"), counterpart];
+        SourceDocument[] after = [new("A.cs", "// Repeat\n// Repeat\n" + Calls + "\nNew();\nNext();\nLast();"),
+            counterpart, new("C.cs", "Next();\nLast();")];
+
+        var result = DuplicationAnalyzer.Compare(before, after, minimumTokens: 8);
+
+        Assert.Empty(result.UncomparedFiles);
+        Assert.Collection(result.Files,
+            changed => AssertChange(changed, "A.cs", [6, 7], []),
+            inserted => AssertChange(inserted, "C.cs", [1, 2], []));
+    }
+
+    [Fact]
+    public void TextIdenticalFilesKeepExactPositionsWhenCloneCounterpartsChange()
+    {
+        var unchanged = new SourceDocument("A.cs", "One();\nTwo();\nFour();\nFive();");
+        SourceDocument[] before = [unchanged, new("B.cs", Calls)];
+        SourceDocument[] after = [unchanged, new("C.cs", "Four();\nFive();")];
+
+        var result = DuplicationAnalyzer.Compare(before, after, minimumTokens: 8);
+
+        Assert.Empty(result.UncomparedFiles);
+        Assert.Collection(result.Files,
+            changed => AssertChange(changed, "A.cs", [3, 4], [1, 2]),
+            removed => AssertChange(removed, "B.cs", [], [1, 2]),
+            inserted => AssertChange(inserted, "C.cs", [1, 2], []));
+    }
+
     static string CommentLines(string prefix) => string.Concat(Enumerable.Range(0, 1200).Select(index => $"// {prefix} {index}\n"));
 
     static void AssertChange(DuplicationFileChange change, string file, int[] added, int[] removed)
