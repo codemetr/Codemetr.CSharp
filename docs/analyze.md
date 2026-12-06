@@ -1,6 +1,6 @@
 # Analyze code and read reports
 
-These commands use the [published tool 0.6.0](../README.md#quick-start).
+These commands use the [published tool 0.7.0](../README.md#quick-start).
 Run them from the code's root or set `--root DIR` to choose another root.
 
 ```bash

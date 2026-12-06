@@ -29,7 +29,7 @@ Both trees use the ordinary full-root source selection and binding. Repository-l
 
 ### Follow a dependency to its source
 
-Each row in `layerEdges` includes a `location` with `file` and `line` in the after tree. Each cycle includes `witnessEdges` in the same order as the steps in `cycle.witness`. The `from` and `to` fields name the witness nodes, and `fromType` and `toType` name the concrete types supporting that step. Text output shows the same locations and witness statuses.
+Starting with Codemetr.CSharp.Tool 0.7.0, each row in `layerEdges` includes a `location` with `file` and `line` in the after tree. Each cycle includes `witnessEdges` in the same order as the steps in `cycle.witness`. The `from` and `to` fields name the witness nodes, and `fromType` and `toType` name the concrete types supporting that step. Text output shows the same locations and witness statuses.
 
 The location points to a measured, strictly bound reference, using a root-relative path and a one-based physical line even under `#line`. Where several references support an edge, the report chooses by ordinal path, physical line, then ordinal concrete type endpoints. Eligible references can come from any measured partial declaration. Inactive branches and unmeasured sources follow the ordinary graph scope. Both compare snapshots match normalized symbols within their own compilation. A reference to a same-named context or platform symbol cannot establish a measured edge. Inferred types are eligible when their inference expression binds without invalid operations. Failed inference leaves the compilation diagnostics visible and independent bound references remain eligible.
 

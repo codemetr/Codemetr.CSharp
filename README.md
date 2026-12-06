@@ -10,11 +10,11 @@ while preventing new or worsened violations.
 
 ## Quick start
 
-Install the [published .NET tool](https://www.nuget.org/packages/Codemetr.CSharp.Tool/0.6.0)
+Install the [published .NET tool](https://www.nuget.org/packages/Codemetr.CSharp.Tool/0.7.0)
 with the .NET 10 SDK. Run the commands from the root of the code you want to measure.
 
 ```bash
-dotnet tool install --global Codemetr.CSharp.Tool --version 0.6.0
+dotnet tool install --global Codemetr.CSharp.Tool --version 0.7.0
 codemetr-csharp analyze --format text
 codemetr-csharp analyze --solid --format text
 codemetr-csharp check

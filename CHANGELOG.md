@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 - 2026-12-06
+
+- Show the source file and physical line for each reported cross-layer type
+  dependency and each step of a type or namespace cycle witness in `compare`.
+- Mark cycle steps as new, existing or uncertain. Show how a cycle grew or
+  which prior groups joined when cycles merged.
+- Use only successfully bound references to measured types as compare edge
+  evidence. Keep compiler diagnostics for failed type inference.
+
 ## 0.6.0 - 2026-12-06
 
 - Compare source trees with advisory reports for new cyclic relationships,
