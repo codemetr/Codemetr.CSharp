@@ -1,6 +1,6 @@
 # Review architecture and duplication changes
 
-Use `compare` to review two source revisions. It reports new cyclic relationships, new type dependencies across layers and changed duplicate code positions. A completed report exits with 0 even when it contains regressions. Invalid or incompatible inputs exit with 2.
+Use `compare`, available since Codemetr.CSharp.Tool 0.6.0, to review two source revisions. It reports new cyclic relationships, new type dependencies across layers and changed duplicate code positions. A completed report exits with 0 even when it contains regressions. Invalid or incompatible inputs exit with 2.
 
 ## Compare a pull request
 
