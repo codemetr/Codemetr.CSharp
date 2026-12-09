@@ -1,7 +1,7 @@
 # Member-size example
 
-Use the [example setup](../README.md) for .NET 10 and the published tool
-**0.5.0**. Run the commands from the Codemetr.CSharp repository root.
+Install the tool with the [example setup](../README.md). Run the commands
+from the Codemetr.CSharp repository root.
 
 ```bash
 codemetr-csharp analyze --root examples/member-size --format json --top 2

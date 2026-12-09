@@ -1,6 +1,6 @@
 # Review and enforce SOLID evidence
 
-A small archive library exposes a read/write contract, two clients, a read-only implementation and a preview. Its domain namespace must not depend on its storage namespace. Use the [example setup](../README.md) to install the published 0.5.0 tool. Run these commands from the repository root with .NET 10.
+A small archive library exposes a read/write contract, two clients, a read-only implementation and a preview. Its domain namespace must not depend on its storage namespace. Install the tool with the [example setup](../README.md). Run these commands from the repository root with .NET 10.
 
 ## Capture the build and inspect the findings
 

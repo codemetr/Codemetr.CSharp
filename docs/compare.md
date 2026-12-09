@@ -37,7 +37,8 @@ The location points to a measured, strictly bound reference, using a root-relati
 
 ### Tell code changes from measurement changes
 
-`measurementChanges.entered` lists paths measured only after the change.
+Starting with Codemetr.CSharp.Tool 0.8.0, `measurementChanges.entered` lists
+paths measured only after the change.
 `measurementChanges.left` lists paths measured only before it. This includes
 file additions and removals, renames and changes to generated-code exclusion.
 The text report shows the paths even when both snapshots have the same
@@ -70,4 +71,5 @@ A cycle's `witnessOrigin` summarizes the displayed path. It is `mixed` when
 the path contains both a code-origin and a scope-origin edge, and
 `notComparable` when any step lacks a reliable attribution. Namespace
 witnesses can show a newly bound concrete edge under an already observed
-namespace pair.
+namespace pair. Try the [runnable comparison example](../examples/compare/README.md)
+to see both origins in one witness.
