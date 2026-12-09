@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0 - 2026-12-09
+
+- Report which source paths enter or leave the measured scope in `compare`.
+- Explain whether a reported type dependency already existed, first appeared
+  in scope, came from code, or has an uncertain origin. Summarize the origins
+  in each displayed cycle witness and show prior physical references when known.
+- Add a runnable [comparison example](examples/compare/README.md) for a scope
+  change and a mixed change.
+- Install and check the exact packed tool in the release workflow before
+  publishing it.
+
 ## 0.7.0 - 2026-12-06
 
 - Show the source file and physical line for each reported cross-layer type

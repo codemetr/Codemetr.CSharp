@@ -10,11 +10,11 @@ while preventing new or worsened violations.
 
 ## Quick start
 
-Install the [published .NET tool](https://www.nuget.org/packages/Codemetr.CSharp.Tool/0.7.0)
+Install the [published .NET tool](https://www.nuget.org/packages/Codemetr.CSharp.Tool/0.8.0)
 with the .NET 10 SDK. Run the commands from the root of the code you want to measure.
 
 ```bash
-dotnet tool install --global Codemetr.CSharp.Tool --version 0.7.0
+dotnet tool install --global Codemetr.CSharp.Tool --version 0.8.0
 codemetr-csharp analyze --format text
 codemetr-csharp analyze --solid --format text
 codemetr-csharp check
@@ -31,7 +31,7 @@ input or tool error.
 - [Configure rules and analysis scope](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/configuration.md) for thresholds, overrides, exclusions and partial types.
 - [Run a CI gate and maintain a baseline](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/quality-gate.md) for gradual adoption and checking changed files.
 - [Measurement definitions](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/measurement-definitions.md) for formulas, supported syntax and analysis limits.
-- [Runnable examples](https://github.com/codemetr/Codemetr.CSharp/blob/main/examples/README.md) for whole partial types, member size, duplication and a compiler-bound SOLID guard.
+- [Runnable examples](https://github.com/codemetr/Codemetr.CSharp/blob/main/examples/README.md) for comparison, whole partial types, member size, duplication and a compiler-bound SOLID guard.
 - [Review SOLID design evidence](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/solid-observations.md) for opt-in source and project observations.
 - [Use the analysis library](https://github.com/codemetr/Codemetr.CSharp/blob/main/docs/library.md) for direct C# calls.
 

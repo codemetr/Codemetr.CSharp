@@ -1,7 +1,7 @@
 # Duplication example
 
-Use the [example setup](../README.md) for the published tool 0.5.0. Run these
-commands from the Codemetr.CSharp repository root.
+Install the tool with the [example setup](../README.md). Run these commands
+from the Codemetr.CSharp repository root.
 
 ```bash
 codemetr-csharp analyze --root examples/duplication --duplication --format text
