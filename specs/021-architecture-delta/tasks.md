@@ -186,3 +186,26 @@ case lacked separate namespace evidence. After the correction both sort
 orders report `mixed` with different physical representatives, and the old
 namespace pair stays `existing`. All 281 Release tests and the pinned
 published guard passed.
+
+## Cycle reductions
+
+| Task | Origin | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T023 | Historical PR review pilot after T022 | P2 | Alexander Bleissem | Run compare over two complete worktrees and retain a reproducible advisory JSON report with its source and tool identities. |
+| T024 | Cycle reduction gap observed in the historical PR pilot | P2 | Alexander Bleissem | FR-019 and FR-020 pass. The replay shows the old largest group and computes its reduced pair count from the retained groups. |
+
+- [x] Run the historical pilot after the namespace-origin correction.
+- [x] Prove the cycle reduction output is absent on the baseline and add the measured comparison.
+- [x] Repeat the pilot with the reduction view and verify legacy fields and the pinned guard.
+
+Four baseline cases failed because the reduction fields were absent. Five
+regression cases now cover splitting, shrinking, resolution, missing scope,
+and new members joining former pairs. All 286 Release tests and the pinned
+published guard passed.
+
+The two complete consumer worktrees were replayed with the namespace-origin
+candidate and again with the reduction view. Each replay was byte-identical
+on repetition. The existing fields, apart from the candidate version, matched
+between the two runs. The new view showed the former largest group, its
+retained groups, members outside cycles and the exact reduction in former
+mutual-reachability pairs in the measured graph.

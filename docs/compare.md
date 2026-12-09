@@ -80,3 +80,25 @@ The summary is `mixed` when the path contains both code and scope origins and
 `notComparable` when any step lacks a reliable attribution. Try the [runnable
 comparison example](../examples/compare/README.md) to see both origins in one
 witness.
+
+### Review reduced cycles
+
+`typeCycleReductions` and `namespaceCycleReductions` show previous cyclic
+groups with fewer mutually reachable pairs. `previousMembers` lists the old
+group. Each entry in `retainedGroups` lists at least two of those members that
+remain mutually reachable in an after group. `outsideCycles` lists former
+members that are still measured and belong to no after cycle.
+
+| `change` | Measured result |
+| --- | --- |
+| `split` | Multiple after groups retain pairs from the old group. |
+| `shrunk` | One after group retains pairs from the old group. |
+| `resolved` | No former pair remains mutually reachable. |
+| `notComparable` | `unverifiedMembers` lists former identities that are unavailable or ambiguous. The report omits the exact pair count. |
+
+`lostPairs` counts unordered pairs of former members that were mutually
+reachable before and no longer share an after group. A four-member cycle
+that becomes two pairs loses four relationships. New members of the after
+groups contribute to the addition findings where applicable. These numbers
+describe the measured source graphs and inherit the scope and binding
+limits of both snapshots.
