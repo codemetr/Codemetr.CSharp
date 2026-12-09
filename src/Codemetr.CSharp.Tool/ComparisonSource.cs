@@ -11,7 +11,8 @@ internal sealed record ComparisonSide(string? Revision, string SourceSha256, int
     IReadOnlyList<string> Warnings);
 
 internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents, DependencyGraph Graph, ComparisonSide Side,
-    IReadOnlyList<AmbiguousType> Ambiguities, IReadOnlyDictionary<(string From, string To), EdgeReference> References)
+    IReadOnlyList<AmbiguousType> Ambiguities, IReadOnlyDictionary<(string From, string To), EdgeReference> References,
+    ComparisonBindings Bindings)
 {
     public static ComparisonSource Measure(string root, string side, string? revision, CodemetrConfig config,
         IReadOnlyList<LayerMapping> layers, bool retainLocations = false)
@@ -21,7 +22,9 @@ internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents,
         var selectedPaths = documents.Select(document => document.Path).ToHashSet(StringComparer.Ordinal);
         var context = SourceCollector.CollectContext(root, config.Context).Where(document => !selectedPaths.Contains(document.Path)).ToArray();
         // Both sides use the same verified graph. Only the after side needs to retain locations.
-        var result = CodeAnalyzer.AnalyzeCore(documents, context, null, default, config.Exclude, observe: null, captureLocations: true);
+        ComparisonBindings? bindings = null;
+        var result = CodeAnalyzer.AnalyzeCore(documents, context, null, default, config.Exclude,
+            (compilation, _) => bindings = new ComparisonBindings(compilation), captureLocations: true);
         if (result.ParseErrors.FirstOrDefault() is { } error)
             throw new InvalidDataException($"Comparison input '{side}' has {result.ParseErrors.Count} file(s) with syntax errors; first at {error.File}:{error.Line} ({error.Id})");
         var graph = result.Dependencies ?? throw new InvalidOperationException("Missing source dependency graph");
@@ -32,7 +35,7 @@ internal sealed record ComparisonSource(IReadOnlyList<SourceDocument> Documents,
         var references = retainLocations ? EdgeReference.Index(result.DependencyLocations!) : [];
         return new(documents, graph, new(revision, Fingerprint(documents, context), documents.Count, skipped.ToArray(),
             context.Length, result.Types.Count, findings.Count, graph.TypeCycles.Count, graph.NamespaceCycles.Count,
-            result.Completeness, graph.AmbiguousTypes, ArchitectureChanges.Unassigned(graph, layers), result.Warnings), ambiguities, references);
+            result.Completeness, graph.AmbiguousTypes, ArchitectureChanges.Unassigned(graph, layers), result.Warnings), ambiguities, references, bindings!);
     }
 
     public static string Root(string supplied, string side)

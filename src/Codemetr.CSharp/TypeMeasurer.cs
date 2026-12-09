@@ -11,6 +11,8 @@ internal static class TypeMeasurer
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
         genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters);
 
+    public static string DisplayName(INamedTypeSymbol symbol) => symbol.ToDisplayString(FullNameFormat);
+
     public static TypeMetrics Measure(BaseTypeDeclarationSyntax declaration, SemanticModel model, string file, bool captureLocations)
     {
         var symbol = model.GetDeclaredSymbol(declaration);
@@ -26,7 +28,7 @@ internal static class TypeMeasurer
         var name = declaration.Identifier.ValueText;
         return new TypeMetrics(
             name,
-            symbol?.ToDisplayString(FullNameFormat) ?? name,
+            symbol is null ? name : DisplayName(symbol),
             KindName(declaration),
             file,
             span.StartLinePosition.Line + 1,

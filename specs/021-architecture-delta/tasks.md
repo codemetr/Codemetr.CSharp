@@ -139,3 +139,27 @@ Locked restore, Release build, all 37 architecture comparison tests and
 all 266 Release tests passed. Generator project capture and local packing
 passed. The pinned published Codemetr 0.0.1 passed the full source check,
 diff check and help smoke test.
+
+## Origin of new architecture evidence
+
+| Task | Origin | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T020 | Compare scope audit, 0.7.0 at `ae0c48b` | P2 | Alexander Bleissem | FR-013 through FR-015 pass for selection-only, code-only, mixed, resolved and incomplete evidence cases. Existing fields and exit behavior remain compatible. |
+| T021 | Release workflow audit, run 47665920830 | P2 | Alexander Bleissem | The freshly packed artifact installs in an isolated path and reports the requested version and expected compare evidence before any publication. The self-guard still restores 0.0.1. |
+
+- [x] Add failing CLI regression tests for T020 and implement graph evidence origin.
+- [x] Add and verify the exact package smoke in the release workflow for T021.
+- [x] Run compatibility and acceptance validation and record the results.
+
+Five origin tests failed at `ae0c48b` because the scope and origin fields were
+absent. The resolved-cycle control passed. A separate partial-type test showed
+that an unavailable prior part must prevent a code-origin assertion, even when
+both endpoint types have a measured declaration.
+
+All 274 Release tests passed after implementation. The four audit cases retain
+their 0.7.0 JSON fields and repeat byte for byte in both formats. The Release
+build, generator capture, and full and diff checks with the published 0.0.1
+guard passed. The isolated package smoke accepted the exact
+`0.7.1-ci.scope` validation artifact. It installed the preceding 0.7.0
+package successfully and rejected its compare report, which lacks the origin
+fields. The validation artifact was used for local testing.

@@ -90,3 +90,21 @@ regressions and the Release and published-tool checks.
 declaration's inference site and checks the existing operation rules
 there. The physical evidence still comes from the original type name.
 See the [paired replays and regression results](tasks.md#cm31-05-follow-up).
+
+## Origin of new architecture evidence
+
+Preserve the two measured graphs, their semantics and the recorded representative
+after locations. Compare the selected and skipped path sets separately. Use the
+prior snapshot's existing Roslyn compilation to look for bound type references
+in uniquely identified source declarations, including its loaded context. Reuse
+the strict reference collector and retain physical line locations. Admit
+absence as evidence only for comparable endpoints with complete loaded local
+declarations. Where data is missing, qualify the affected edge. Relate cycle
+summaries to the displayed witness, preserving the distinction between the
+namespace projection and its concrete type evidence.
+
+Add acceptance tests for the four audited CLI comparisons and for local
+uncertainty. Run them against the baseline before implementing. Run the full
+Release suite, source-generator integration, pinned source guard and isolated
+installation smoke for the exact Release-built tool. Run the package smoke after
+pack and before uploading or publishing in the release workflow.

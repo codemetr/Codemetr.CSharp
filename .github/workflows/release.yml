@@ -45,8 +45,8 @@ jobs:
         run: bash scripts/check-metrics.sh
       - name: Pack tool
         run: dotnet pack src/Codemetr.CSharp.Tool/Codemetr.CSharp.Tool.csproj -c Release --no-build -p:ContinuousIntegrationBuild=true -p:Version="$PACKAGE_VERSION" -o artifacts
-      - name: Smoke-test published guard
-        run: dotnet tool run codemetr-csharp -- --help
+      - name: Smoke-test packed tool
+        run: bash tests/test-release-tool.sh "artifacts/Codemetr.CSharp.Tool.$PACKAGE_VERSION.nupkg" "$PACKAGE_VERSION"
       - uses: actions/upload-artifact@v4
         with:
           name: tool-${{ inputs.version }}
