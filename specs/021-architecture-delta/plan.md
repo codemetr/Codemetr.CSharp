@@ -101,7 +101,10 @@ the strict reference collector and retain physical line locations. Admit
 absence as evidence only for comparable endpoints with complete loaded local
 declarations. Where data is missing, qualify the affected edge. Relate cycle
 summaries to the displayed witness, preserving the distinction between the
-namespace projection and its concrete type evidence.
+namespace projection and its concrete type evidence. If admitting or excluding
+paths changes the loaded compiler inputs, check a proposed code-origin edge
+with those scope-only inputs removed on both sides. Preserve both ordinary
+graphs and require the prior absence and after presence to survive this check.
 
 Add acceptance tests for the four audited CLI comparisons and for local
 uncertainty. Run them against the baseline before implementing. Run the full

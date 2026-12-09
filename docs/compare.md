@@ -57,7 +57,11 @@ for namespace witnesses, the projected namespace pair.
 The attribution uses the ordinary source-only compilations, including loaded
 context files. It requires uniquely matched declarations and treats unavailable
 prior declarations or newly visible parts as uncertain when there is no
-positive prior edge evidence. Compare still uses both trees' ordinary measured
+positive prior edge evidence. When a measurement transition also loads or
+unloads a compiler input, a code-origin claim requires the same absence and
+presence with that file omitted on both sides. This can expose a scope-driven
+overload change in an otherwise unchanged source file. Compare still uses
+both trees' ordinary measured
 scope for the graph. Use the source diff when reviewing changes in binding or
 when files lie outside the available context.
 

@@ -23,6 +23,22 @@ internal sealed class ComparisonBindings(CSharpCompilation compilation)
         return type;
     }
 
+    public ComparisonBindings? Without(IEnumerable<string> paths)
+    {
+        var excluded = paths.ToHashSet(StringComparer.Ordinal);
+        var trees = compilation.SyntaxTrees.Where(tree => excluded.Contains(tree.FilePath)).ToArray();
+        return trees.Length == 0 ? null : new ComparisonBindings(compilation.RemoveSyntaxTrees(trees));
+    }
+
+    public bool Confirms(string from, string to, SourceTypeBinding expectedFrom, SourceTypeBinding expectedTo, bool exists)
+    {
+        var source = Find(from);
+        var target = Find(to);
+        if (source is null || target is null || !expectedFrom.Matches(source) || !expectedTo.Matches(target)) return false;
+        if (source.LocationOf(target) is not null) return exists;
+        return !exists && source.IsComplete && target.IsComplete;
+    }
+
     static ILookup<string, SourcePart> Index(CSharpCompilation compilation) =>
         compilation.SyntaxTrees.SelectMany(tree => Parts(tree, compilation.GetSemanticModel(tree)))
             .ToLookup(part => TypeMeasurer.DisplayName(part.Symbol), StringComparer.Ordinal);

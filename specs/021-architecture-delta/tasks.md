@@ -144,7 +144,7 @@ diff check and help smoke test.
 
 | Task | Origin | Priority | Owner | Acceptance |
 | --- | --- | --- | --- | --- |
-| T020 | Compare scope audit, 0.7.0 at `ae0c48b` | P2 | Alexander Bleissem | FR-013 through FR-015 pass for selection-only, code-only, mixed, resolved and incomplete evidence cases. Existing fields and exit behavior remain compatible. |
+| T020 | Compare scope audit, 0.7.0 at `ae0c48b` | P2 | Alexander Bleissem | FR-013 through FR-015 pass for selection-only, code-only, mixed, resolved, incomplete evidence and scope-driven rebinding cases. Existing fields and exit behavior remain compatible. |
 | T021 | Release workflow audit, run 47665920830 | P2 | Alexander Bleissem | The freshly packed artifact installs in an isolated path and reports the requested version and expected compare evidence before any publication. The self-guard still restores 0.0.1. |
 
 - [x] Add failing CLI regression tests for T020 and implement graph evidence origin.
@@ -156,7 +156,12 @@ absent. The resolved-cycle control passed. A separate partial-type test showed
 that an unavailable prior part must prevent a code-origin assertion, even when
 both endpoint types have a measured declaration.
 
-All 274 Release tests passed after implementation. The four audit cases retain
+The candidate still misclassified an unchanged call when a third file entered
+or left the loaded compiler context and changed overload resolution. Both
+regressions failed before the common-context check and passed after it. An
+independent code-origin finding remains attributable in the same comparison.
+
+All 276 Release tests passed after implementation. The four audit cases retain
 their 0.7.0 JSON fields and repeat byte for byte in both formats. The Release
 build, generator capture, and full and diff checks with the published 0.0.1
 guard passed. The isolated package smoke accepted the exact

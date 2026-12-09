@@ -18,11 +18,18 @@ internal sealed record MeasurementChanges(IReadOnlyList<string> Entered, IReadOn
             .Order(StringComparer.Ordinal).ToArray();
 }
 
-internal sealed class ComparisonOrigins(ComparisonSource before, ComparisonSource after)
+internal sealed class ComparisonOrigins(ComparisonSource before, ComparisonSource after, MeasurementChanges changes)
 {
     readonly HashSet<string> beforePaths = before.Documents.Select(document => document.Path).ToHashSet(StringComparer.Ordinal);
     readonly IReadOnlyDictionary<string, HashSet<string>> beforeEdges = before.Graph.Types.ToDictionary(
         type => type.Type, type => type.Outgoing.ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+
+    // If admission changed which trees the compiler saw, test the absence and presence
+    // of the edge with those transitions removed from both snapshots.
+    readonly Lazy<ComparisonBindings?> priorCommon = new(() =>
+        before.Bindings.Without(changes.Left.Where(path => !after.Bindings.Contains(path))));
+    readonly Lazy<ComparisonBindings?> currentCommon = new(() =>
+        after.Bindings.Without(changes.Entered.Where(path => !before.Bindings.Contains(path))));
 
     public ReferenceOrigin Explain(string from, string to, bool comparable)
     {
@@ -40,8 +47,11 @@ internal sealed class ComparisonOrigins(ComparisonSource before, ComparisonSourc
             return ScopeExplains(from, to, location) ? new(ReferenceOrigin.NewInScope, location) : Unknown("priorProjectionUnavailable");
         if (!newFrom.WasLoadedIn(before.Bindings) || !newTo.WasLoadedIn(before.Bindings))
             return Unknown("unavailablePriorDeclarationFile");
-        return oldFrom.IsComplete && oldTo.IsComplete
-            ? new(ReferenceOrigin.NewInCode) : Unknown("incompletePriorBinding");
+        if (!oldFrom.IsComplete || !oldTo.IsComplete) return Unknown("incompletePriorBinding");
+        if (priorCommon.Value?.Confirms(from, to, oldFrom, oldTo, exists: false) == false
+            || currentCommon.Value?.Confirms(from, to, newFrom, newTo, exists: true) == false)
+            return Unknown("measurementAffectsBinding");
+        return new(ReferenceOrigin.NewInCode);
     }
 
     bool ScopeExplains(string from, string to, ReferenceLocation location) =>
