@@ -67,9 +67,16 @@ therefore remain uncertain. Compare uses both trees' ordinary measured scope
 for the graph. Use the source diff when reviewing changes in binding or
 when files lie outside the available context.
 
-A cycle's `witnessOrigin` summarizes the displayed path. It is `mixed` when
-the path contains both a code-origin and a scope-origin edge, and
-`notComparable` when any step lacks a reliable attribution. Namespace
-witnesses can show a newly bound concrete edge under an already observed
-namespace pair. Try the [runnable comparison example](../examples/compare/README.md)
-to see both origins in one witness.
+Each namespace witness step also has a `namespaceOrigin` for the projected
+namespace pair. An already observed pair has origin `existing`. For a new pair,
+the origin accounts for all supporting type edges. It is `mixed` when support
+includes both proven code and scope origins, and `notComparable` when attribution
+is uncertain. The displayed `origin` still describes the concrete reference.
+File ordering can change that reference without changing the namespace origin.
+
+A cycle's `witnessOrigin` summarizes the displayed path. Type cycles use the
+concrete type origins and namespace cycles use the projected namespace origins.
+The summary is `mixed` when the path contains both code and scope origins and
+`notComparable` when any step lacks a reliable attribution. Try the [runnable
+comparison example](../examples/compare/README.md) to see both origins in one
+witness.

@@ -3,15 +3,8 @@ namespace Codemetr.CSharp.Tool;
 internal sealed record CycleChange(string Change, DependencyCycle Cycle, IReadOnlyList<IReadOnlyList<string>> PreviousGroups,
     IReadOnlyList<string> AddedMembers, IReadOnlyList<string> AmbiguousTypes, IReadOnlyList<WitnessEdge> WitnessEdges)
 {
-    public string WitnessOrigin
-    {
-        get
-        {
-            var origins = WitnessEdges.Select(edge => edge.Origin.Kind).Where(kind => kind != ReferenceOrigin.Existing).Distinct().ToArray();
-            if (origins.Contains(ReferenceOrigin.NotComparable)) return ReferenceOrigin.NotComparable;
-            return origins.Length > 1 ? "mixed" : origins.SingleOrDefault() ?? ReferenceOrigin.Existing;
-        }
-    }
+    public string WitnessOrigin => ReferenceOrigin.Summarize(WitnessEdges.Select(edge =>
+        edge.NamespaceOrigin ?? edge.Origin.Kind));
 }
 
 internal sealed record CycleChanges(IReadOnlyList<CycleChange> Types, IReadOnlyList<CycleChange> Namespaces)

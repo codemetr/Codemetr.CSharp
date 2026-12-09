@@ -6,6 +6,13 @@ internal sealed record ReferenceOrigin(string Kind, ReferenceLocation? BeforeLoc
     public const string NewInScope = "newInScope";
     public const string NewInCode = "newInCode";
     public const string NotComparable = "notComparable";
+
+    public static string Summarize(IEnumerable<string> origins)
+    {
+        var changes = origins.Where(kind => kind != Existing).Distinct().ToArray();
+        if (changes.Contains(NotComparable)) return NotComparable;
+        return changes.Length > 1 ? "mixed" : changes.SingleOrDefault() ?? Existing;
+    }
 }
 
 internal sealed record MeasurementChanges(IReadOnlyList<string> Entered, IReadOnlyList<string> Left)
