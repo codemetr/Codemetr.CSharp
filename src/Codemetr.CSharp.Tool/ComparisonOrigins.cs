@@ -11,25 +11,23 @@ internal sealed record ReferenceOrigin(string Kind, ReferenceLocation? BeforeLoc
 internal sealed record MeasurementChanges(IReadOnlyList<string> Entered, IReadOnlyList<string> Left)
 {
     public static MeasurementChanges Between(ComparisonSource before, ComparisonSource after) =>
-        new(Transition(before, after), Transition(after, before));
+        new(OnlyMeasuredIn(after, before), OnlyMeasuredIn(before, after));
 
-    static string[] Transition(ComparisonSource skipped, ComparisonSource measured) =>
-        measured.Documents.Select(document => document.Path).Intersect(skipped.Side.SkippedFiles, StringComparer.Ordinal)
+    static string[] OnlyMeasuredIn(ComparisonSource selected, ComparisonSource other) =>
+        selected.Documents.Select(document => document.Path).Except(other.Documents.Select(document => document.Path), StringComparer.Ordinal)
             .Order(StringComparer.Ordinal).ToArray();
 }
 
-internal sealed class ComparisonOrigins(ComparisonSource before, ComparisonSource after, MeasurementChanges changes)
+internal sealed class ComparisonOrigins(ComparisonSource before, ComparisonSource after)
 {
     readonly HashSet<string> beforePaths = before.Documents.Select(document => document.Path).ToHashSet(StringComparer.Ordinal);
     readonly IReadOnlyDictionary<string, HashSet<string>> beforeEdges = before.Graph.Types.ToDictionary(
         type => type.Type, type => type.Outgoing.ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
 
-    // If admission changed which trees the compiler saw, test the absence and presence
-    // of the edge with those transitions removed from both snapshots.
-    readonly Lazy<ComparisonBindings?> priorCommon = new(() =>
-        before.Bindings.Without(changes.Left.Where(path => !after.Bindings.Contains(path))));
-    readonly Lazy<ComparisonBindings?> currentCommon = new(() =>
-        after.Bindings.Without(changes.Entered.Where(path => !before.Bindings.Contains(path))));
+    // Check an apparent code change on the shared set of compiler input paths.
+    // A rename or an excluded file can change binding without changing the reference.
+    readonly Lazy<ComparisonBindings?> priorCommon = new(() => before.Bindings.RestrictToSharedFiles(after.Bindings));
+    readonly Lazy<ComparisonBindings?> currentCommon = new(() => after.Bindings.RestrictToSharedFiles(before.Bindings));
 
     public ReferenceOrigin Explain(string from, string to, bool comparable)
     {

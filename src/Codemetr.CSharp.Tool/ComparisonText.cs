@@ -113,7 +113,7 @@ internal static class ComparisonText
         "missingOrAmbiguousPriorDeclaration" => "prior declaration missing or ambiguous",
         "unmatchedDeclaration" => "declarations could not be matched",
         "unavailablePriorDeclarationFile" => "a declaration file was not loaded before",
-        "measurementAffectsBinding" => "measurement changed the available compiler context",
+        "measurementAffectsBinding" => "binding could not be confirmed on shared compiler inputs",
         "priorProjectionUnavailable" => "prior measurement could not be explained",
         _ => "incomplete prior binding",
     };

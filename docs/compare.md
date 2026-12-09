@@ -37,11 +37,12 @@ The location points to a measured, strictly bound reference, using a root-relati
 
 ### Tell code changes from measurement changes
 
-`measurementChanges.entered` lists paths that were skipped before and measured
-after. `measurementChanges.left` lists the reverse transition. The text report
-shows the changed paths even when both snapshots have the same counts. For
-example, moving an `auto-generated` header can bring previously bound edges
-into the measured graph.
+`measurementChanges.entered` lists paths measured only after the change.
+`measurementChanges.left` lists paths measured only before it. This includes
+file additions and removals, renames and changes to generated-code exclusion.
+The text report shows the paths even when both snapshots have the same
+counts. For example, moving an `auto-generated` header can bring previously
+bound edges into the measured graph.
 
 Each reported layer edge and witness step includes an `origin` for its concrete
 type edge. The original graph fields still compare the measured snapshots and,
@@ -57,12 +58,12 @@ for namespace witnesses, the projected namespace pair.
 The attribution uses the ordinary source-only compilations, including loaded
 context files. It requires uniquely matched declarations and treats unavailable
 prior declarations or newly visible parts as uncertain when there is no
-positive prior edge evidence. When a measurement transition also loads or
-unloads a compiler input, a code-origin claim requires the same absence and
-presence with that file omitted on both sides. This can expose a scope-driven
-overload change in an otherwise unchanged source file. Compare still uses
-both trees' ordinary measured
-scope for the graph. Use the source diff when reviewing changes in binding or
+positive prior edge evidence. When the loaded compiler paths differ, a
+code-origin claim must also hold when each compilation is restricted to their
+shared paths. This can expose a scope-driven overload change in an otherwise
+unchanged source file. Dependencies that require added or removed inputs may
+therefore remain uncertain. Compare uses both trees' ordinary measured scope
+for the graph. Use the source diff when reviewing changes in binding or
 when files lie outside the available context.
 
 A cycle's `witnessOrigin` summarizes the displayed path. It is `mixed` when

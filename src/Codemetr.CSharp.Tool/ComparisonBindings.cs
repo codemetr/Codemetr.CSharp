@@ -23,10 +23,9 @@ internal sealed class ComparisonBindings(CSharpCompilation compilation)
         return type;
     }
 
-    public ComparisonBindings? Without(IEnumerable<string> paths)
+    public ComparisonBindings? RestrictToSharedFiles(ComparisonBindings other)
     {
-        var excluded = paths.ToHashSet(StringComparer.Ordinal);
-        var trees = compilation.SyntaxTrees.Where(tree => excluded.Contains(tree.FilePath)).ToArray();
+        var trees = compilation.SyntaxTrees.Where(tree => !other.Contains(tree.FilePath)).ToArray();
         return trees.Length == 0 ? null : new ComparisonBindings(compilation.RemoveSyntaxTrees(trees));
     }
 

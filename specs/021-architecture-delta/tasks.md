@@ -157,11 +157,12 @@ that an unavailable prior part must prevent a code-origin assertion, even when
 both endpoint types have a measured declaration.
 
 The candidate still misclassified an unchanged call when a third file entered
-or left the loaded compiler context and changed overload resolution. Both
-regressions failed before the common-context check and passed after it. An
-independent code-origin finding remains attributable in the same comparison.
+or left the loaded compiler context and changed overload resolution. Checks
+for a generated header and a generated filename failed in both directions
+before comparing on shared compiler paths. They pass now, and the independent
+code-origin finding remains attributable in the same comparison.
 
-All 276 Release tests passed after implementation. The four audit cases retain
+All 278 Release tests passed after implementation. The four audit cases retain
 their 0.7.0 JSON fields and repeat byte for byte in both formats. The Release
 build, generator capture, and full and diff checks with the published 0.0.1
 guard passed. The isolated package smoke accepted the exact

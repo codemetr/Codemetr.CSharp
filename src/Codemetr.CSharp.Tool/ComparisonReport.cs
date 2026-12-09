@@ -15,7 +15,7 @@ internal sealed record ComparisonReport(int Schema, string Tool, string Version,
         var after = ComparisonSource.Measure(afterRoot, "after", options.AfterRevision, config, options.Layers, retainLocations: true);
         var ambiguities = before.Ambiguities.Concat(after.Ambiguities).Distinct().ToArray();
         var changes = MeasurementChanges.Between(before, after);
-        var origins = new ComparisonOrigins(before, after, changes);
+        var origins = new ComparisonOrigins(before, after);
         var cycles = CycleChanges.Measure(before, after, ambiguities, origins);
         var report = new ComparisonReport(1, "codemetr-csharp", CodemetrService.Version, CompareOptions.Command,
             before.Graph.Scope, Environment.Version.ToString(), settings, before.Side, after.Side, changes,
