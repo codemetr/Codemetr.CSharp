@@ -76,3 +76,27 @@ scope edge. Change the sorting of their source files identically in both
 snapshots. The shown edge changes and the projected origin remains `mixed`.
 When the namespace pair already existed, a different concrete edge may be
 `newInCode` while the namespace origin is `existing`.
+
+## Cycle reductions
+
+- **FR-019** Report previous type and namespace groups that retain fewer
+  mutually reachable pairs in the after graph. Keep addition and reduction
+  findings separate. A reduction is `split` when two or more retained groups
+  still contain prior pairs, `shrunk` when one does, and `resolved` when
+  none does. Use only former members when counting relationships, even when
+  a retained after group also contains new members.
+- **FR-020** List the previous members, the retained groups of former
+  members and the former members that are measured outside all after cycles.
+  Give the difference in unordered mutually reachable pairs for the group.
+  If a former identity becomes unavailable or ambiguous, mark the reduction
+  `notComparable`, list the affected identities and omit the exact pair
+  count. Counts describe the measured graph. Report them in text and JSON
+  without changing the advisory exit contract or introducing a score.
+
+### Cycle reduction acceptance
+
+A measured four-member group that becomes two pairs loses four mutually
+reachable pairs. A group that loses all mutual reachability is `resolved`.
+A measured member moved outside the selection is unverified. For the
+historical consumer replay, verify the previous largest group against the
+ordinal source identities and the group-based pair formula.

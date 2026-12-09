@@ -13,6 +13,8 @@ internal static class ComparisonText
         OutputMeasurementChanges(output, report.MeasurementChanges);
         OutputCycles(output, "Type cycles", report.TypeCycles, namespaces: false);
         OutputCycles(output, "Namespace cycles", report.NamespaceCycles, namespaces: true);
+        OutputReductions(output, "Type cycle reductions", report.TypeCycleReductions);
+        OutputReductions(output, "Namespace cycle reductions", report.NamespaceCycleReductions);
         OutputLayerEdges(output, report.LayerEdges, settings.Layers.Count == 0);
         OutputDuplication(output, report.Duplication);
     }
@@ -58,6 +60,24 @@ internal static class ComparisonText
         {
             output.WriteLine($"  {string.Join(" -> ", cycle.Cycle.Witness.Select(LayerName))} ({AmbiguousTypes(cycle.AmbiguousTypes)})");
             OutputWitness(output, cycle, namespaces);
+        }
+    }
+
+    static void OutputReductions(TextWriter output, string heading, IReadOnlyList<CycleReduction> reductions)
+    {
+        output.WriteLine($"{heading}: {reductions.Count}");
+        foreach (var reduction in reductions)
+        {
+            var change = reduction.LostPairs is long lost
+                ? $"{reduction.Change}: {lost} fewer mutually reachable pairs"
+                : "not safely comparable";
+            output.WriteLine($"  {change} ({reduction.PreviousMembers.Count} former members)");
+            foreach (var group in reduction.RetainedGroups)
+                output.WriteLine($"    Retained group ({group.Count}): {string.Join(", ", group.Select(LayerName))}");
+            if (reduction.OutsideCycles.Count > 0)
+                output.WriteLine($"    Outside cycles: {string.Join(", ", reduction.OutsideCycles.Select(LayerName))}");
+            if (reduction.UnverifiedMembers.Count > 0)
+                output.WriteLine($"    Unverified members: {string.Join(", ", reduction.UnverifiedMembers.Select(LayerName))}");
         }
     }
 

@@ -122,3 +122,14 @@ concrete origins independently of the representative. Show both origins in
 the witness and summarize the namespace cycle from its projected pairs.
 Exercise the file-order permutation and the existing projection on both
 report formats.
+
+## Cycle reductions
+
+Index the after strongly connected groups by member for type and namespace
+graphs. For each before group, intersect its members with the after groups.
+A former pair remains mutually reachable exactly when its endpoints occur in
+the same retained group. Compute the difference using the unordered pair
+count of the before group and those intersections. Keep measured members
+outside cycles visible. Decline an exact count when a former identity is
+missing or ambiguous. Exercise splitting, shrinking, resolution and lost
+scope in the CLI suite and repeat the historical two-worktree review.
