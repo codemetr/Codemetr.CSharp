@@ -40,3 +40,17 @@ A three-file group grows when one new reference closes a path that already leave
 - **CM31-03** A merged cycle's witness visits members from two distinct retained prior groups and closes along observed edges. A connector may revisit a vertex. The gained-member rule applies to growth and reshaping.
 - **CM31-04** Apply the inference recovery check only when a bound `var` serves as an inferred type at a declaration site. Keep bound members named `var` and explicit types, including aliases named `var`, eligible at their physical reference locations.
 - **CM31-05** Apply the inference check to an inferred `var` type under `ref`, `ref readonly`, or `scoped` wrappers, including by-reference foreach declarations. A successful inference can establish an edge at the physical `var` location. A failed operation supplying the inferred type retains its compiler diagnostic and supplies no edge. A bound explicit type remains eligible even if its initializer fails.
+
+## Origin of new architecture evidence
+
+- **FR-013** List paths that are measured on only one side, including those that cross a generated-code exclusion. Report the same paths in JSON and text, even when both sides measure the same number of files and types.
+- **FR-014** Retain the graph meaning of `change`, `isNew`, `comparisonStatus` and `newRelationship`. Each reported layer edge and each displayed witness step separately states the origin of its concrete type edge. Classify it as `existing` when already measured, `newInScope` when the previous compilation can prove the bound edge outside the measured graph, `newInCode` when comparable loaded prior source establishes its absence, or `notComparable` when evidence is insufficient. Supply a prior physical location when proving `newInScope`.
+- **FR-015** Summarize the origin of the displayed witness on each reported cycle. If a necessary step lacks evidence, report `notComparable`. If new steps include both proven origins, report `mixed`. Namespace witnesses qualify the concrete supporting type edges separately from the namespace graph fields. Keep unresolved cycle reporting and advisory exits consistent with the existing contract.
+- **FR-016** Before publishing, verify that the exact packed tool installs into a fresh tool path from an isolated feed containing only that artifact and runs with the requested version and a valid `compare` report. The repository self-guard still uses its pinned published version.
+
+### Origin acceptance
+
+- Moving only the generated header from B.cs to C.cs preserves the old graph-delta fields and identifies both new observations as `newInScope` with physical prior locations. In a separate run, adding a return edge at B.cs:2 with stable scope identifies it as `newInCode`.
+- Combining the header move with the truly new return edge produces one scope edge and one code edge, with `mixed` cycle witnesses. An independent new edge remains attributable even when another pair lacks evidence.
+- If admitting or excluding a third file by header or filename changes overload resolution for an unchanged reference, qualify the affected edge as `notComparable` without obscuring unrelated new code edges.
+- When a previously skipped declaration is unavailable to the prior compiler or binding is incomplete at an endpoint, make no absence claim for the affected edge. Match real symbols before matching graph names. A moved or changed physical line by itself supplies no proof of novelty.

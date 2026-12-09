@@ -34,3 +34,40 @@ Starting with Codemetr.CSharp.Tool 0.7.0, each row in `layerEdges` includes a `l
 The location points to a measured, strictly bound reference, using a root-relative path and a one-based physical line even under `#line`. Where several references support an edge, the report chooses by ordinal path, physical line, then ordinal concrete type endpoints. Eligible references can come from any measured partial declaration. Inactive branches and unmeasured sources follow the ordinary graph scope. Both compare snapshots match normalized symbols within their own compilation. A reference to a same-named context or platform symbol cannot establish a measured edge. Inferred types are eligible when their inference expression binds without invalid operations. Failed inference leaves the compilation diagnostics visible and independent bound references remain eligible.
 
 `isNew` is true when the directed witness edge was absent from the before graph, false when it already existed, and null for a `notComparable` cycle. For a namespace witness this describes the namespace pair. Its concrete supporting type edge can change while the namespace edge remains present. A grown cycle's witness includes a new edge so the reference that expanded the cycle can be inspected directly.
+
+### Tell code changes from measurement changes
+
+`measurementChanges.entered` lists paths measured only after the change.
+`measurementChanges.left` lists paths measured only before it. This includes
+file additions and removals, renames and changes to generated-code exclusion.
+The text report shows the paths even when both snapshots have the same
+counts. For example, moving an `auto-generated` header can bring previously
+bound edges into the measured graph.
+
+Each reported layer edge and witness step includes an `origin` for its concrete
+type edge. The original graph fields still compare the measured snapshots and,
+for namespace witnesses, the projected namespace pair.
+
+| `origin.kind` | Evidence |
+| --- | --- |
+| `existing` | The concrete edge was measured before. |
+| `newInScope` | The previous compilation bound the same type edge outside its measured graph. `beforeLocation` gives the physical reference in that tree. |
+| `newInCode` | The prior loaded declarations are comparable and contain no bound edge between these types. This describes a semantic dependency and can reflect changes elsewhere that affect binding. |
+| `notComparable` | A `reason` identifies the missing or ambiguous declaration, incomplete prior binding or other limit on the attribution. |
+
+The attribution uses the ordinary source-only compilations, including loaded
+context files. It requires uniquely matched declarations and treats unavailable
+prior declarations or newly visible parts as uncertain when there is no
+positive prior edge evidence. When the loaded compiler paths differ, a
+code-origin claim must also hold when each compilation is restricted to their
+shared paths. This can expose a scope-driven overload change in an otherwise
+unchanged source file. Dependencies that require added or removed inputs may
+therefore remain uncertain. Compare uses both trees' ordinary measured scope
+for the graph. Use the source diff when reviewing changes in binding or
+when files lie outside the available context.
+
+A cycle's `witnessOrigin` summarizes the displayed path. It is `mixed` when
+the path contains both a code-origin and a scope-origin edge, and
+`notComparable` when any step lacks a reliable attribution. Namespace
+witnesses can show a newly bound concrete edge under an already observed
+namespace pair.

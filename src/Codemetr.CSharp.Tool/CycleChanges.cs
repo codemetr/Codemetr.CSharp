@@ -1,16 +1,27 @@
 namespace Codemetr.CSharp.Tool;
 
 internal sealed record CycleChange(string Change, DependencyCycle Cycle, IReadOnlyList<IReadOnlyList<string>> PreviousGroups,
-    IReadOnlyList<string> AddedMembers, IReadOnlyList<string> AmbiguousTypes, IReadOnlyList<WitnessEdge> WitnessEdges);
+    IReadOnlyList<string> AddedMembers, IReadOnlyList<string> AmbiguousTypes, IReadOnlyList<WitnessEdge> WitnessEdges)
+{
+    public string WitnessOrigin
+    {
+        get
+        {
+            var origins = WitnessEdges.Select(edge => edge.Origin.Kind).Where(kind => kind != ReferenceOrigin.Existing).Distinct().ToArray();
+            if (origins.Contains(ReferenceOrigin.NotComparable)) return ReferenceOrigin.NotComparable;
+            return origins.Length > 1 ? "mixed" : origins.SingleOrDefault() ?? ReferenceOrigin.Existing;
+        }
+    }
+}
 
 internal sealed record CycleChanges(IReadOnlyList<CycleChange> Types, IReadOnlyList<CycleChange> Namespaces)
 {
-    public static CycleChanges Measure(ComparisonSource before, ComparisonSource after, IReadOnlyList<AmbiguousType> ambiguities)
+    public static CycleChanges Measure(ComparisonSource before, ComparisonSource after, IReadOnlyList<AmbiguousType> ambiguities, ComparisonOrigins origins)
     {
         var byType = ambiguities.ToLookup(item => item.Type, item => item.Type, StringComparer.Ordinal);
         var byNamespace = ambiguities.ToLookup(item => item.Namespace, item => item.Type, StringComparer.Ordinal);
-        return new(Compare(before.Graph.TypeCycles, after.Graph.TypeCycles, CycleEdges.ForTypes(before, after), byType),
-            Compare(before.Graph.NamespaceCycles, after.Graph.NamespaceCycles, CycleEdges.ForNamespaces(before, after), byNamespace));
+        return new(Compare(before.Graph.TypeCycles, after.Graph.TypeCycles, CycleEdges.ForTypes(before, after, origins), byType),
+            Compare(before.Graph.NamespaceCycles, after.Graph.NamespaceCycles, CycleEdges.ForNamespaces(before, after, origins), byNamespace));
     }
 
     static IReadOnlyList<CycleChange> Compare(IReadOnlyList<DependencyCycle> before, IReadOnlyList<DependencyCycle> after,

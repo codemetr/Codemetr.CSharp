@@ -11,19 +11,19 @@ internal sealed record EdgeReference(string FromType, string ToType, ReferenceLo
 }
 
 internal sealed record WitnessEdge(string From, string To, string FromType, string ToType,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] bool? IsNew, ReferenceLocation Location);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] bool? IsNew, ReferenceLocation Location, ReferenceOrigin Origin);
 
 internal sealed record CycleEdges(IReadOnlySet<(string From, string To)> Previous,
-    IReadOnlyDictionary<string, string[]> Current, IReadOnlyDictionary<(string From, string To), EdgeReference> References)
+    IReadOnlyDictionary<string, string[]> Current, IReadOnlyDictionary<(string From, string To), EdgeReference> References, ComparisonOrigins Origins)
 {
-    public static CycleEdges ForTypes(ComparisonSource before, ComparisonSource after)
+    public static CycleEdges ForTypes(ComparisonSource before, ComparisonSource after, ComparisonOrigins origins)
     {
         var previous = before.Graph.Types.SelectMany(node => node.Outgoing.Select(target => (node.Type, target))).ToHashSet();
         var current = after.Graph.Types.ToDictionary(node => node.Type, node => node.Outgoing.ToArray(), StringComparer.Ordinal);
-        return new(previous, current, after.References);
+        return new(previous, current, after.References, origins);
     }
 
-    public static CycleEdges ForNamespaces(ComparisonSource before, ComparisonSource after)
+    public static CycleEdges ForNamespaces(ComparisonSource before, ComparisonSource after, ComparisonOrigins origins)
     {
         var previous = DependencyGraph.NamespaceEdges(before.Graph.Types)
             .SelectMany(pair => pair.Value.Select(target => (pair.Key, target))).ToHashSet();
@@ -33,7 +33,7 @@ internal sealed record CycleEdges(IReadOnlySet<(string From, string To)> Previou
             .ToDictionary(group => group.Key, group => group.OrderBy(edge => edge.Location.File, StringComparer.Ordinal)
                 .ThenBy(edge => edge.Location.Line).ThenBy(edge => edge.FromType, StringComparer.Ordinal)
                 .ThenBy(edge => edge.ToType, StringComparer.Ordinal).First());
-        return new(previous, DependencyGraph.NamespaceEdges(after.Graph.Types), references);
+        return new(previous, DependencyGraph.NamespaceEdges(after.Graph.Types), references, origins);
     }
 
     public IReadOnlyList<WitnessEdge> Evidence(IReadOnlyList<string> witness, bool comparable) =>
@@ -42,6 +42,7 @@ internal sealed record CycleEdges(IReadOnlySet<(string From, string To)> Previou
     WitnessEdge Describe(string from, string to, bool comparable)
     {
         var reference = References[(from, to)];
-        return new(from, to, reference.FromType, reference.ToType, comparable ? !Previous.Contains((from, to)) : null, reference.Location);
+        return new(from, to, reference.FromType, reference.ToType, comparable ? !Previous.Contains((from, to)) : null, reference.Location,
+            Origins.Explain(reference.FromType, reference.ToType, comparable));
     }
 }

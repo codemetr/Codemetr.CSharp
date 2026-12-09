@@ -22,6 +22,8 @@ internal sealed class BoundTypeReferences(INamedTypeSymbol? source)
         Locations.Add(target, new(name.SyntaxTree.FilePath, line));
     }
 
+    public ReferenceLocation? LocationOf(INamedTypeSymbol target) => Locations.GetValueOrDefault(target);
+
     public static BoundTypeReferences Merge(IReadOnlyList<TypeMetrics> parts)
     {
         var merged = new BoundTypeReferences(parts[0].BoundReferences!.Source);

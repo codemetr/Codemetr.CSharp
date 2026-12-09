@@ -10,10 +10,17 @@ internal static class ComparisonText
         output.WriteLine($"Configuration SHA-256: {settings.ConfigSha256}; clone threshold: {settings.DuplicationMinimumTokens} tokens");
         OutputSide(output, "Before", report.Before);
         OutputSide(output, "After", report.After);
+        OutputMeasurementChanges(output, report.MeasurementChanges);
         OutputCycles(output, "Type cycles", report.TypeCycles, namespaces: false);
         OutputCycles(output, "Namespace cycles", report.NamespaceCycles, namespaces: true);
         OutputLayerEdges(output, report.LayerEdges, settings.Layers.Count == 0);
         OutputDuplication(output, report.Duplication);
+    }
+
+    static void OutputMeasurementChanges(TextWriter output, MeasurementChanges changes)
+    {
+        if (changes.Entered.Count > 0) output.WriteLine($"Entered measurement: {string.Join(", ", changes.Entered)}");
+        if (changes.Left.Count > 0) output.WriteLine($"Left measurement: {string.Join(", ", changes.Left)}");
     }
 
     static void OutputSide(TextWriter output, string label, ComparisonSide side)
@@ -43,24 +50,25 @@ internal static class ComparisonText
             if (cycle.PreviousGroups.Count > 1)
                 foreach (var group in cycle.PreviousGroups)
                     output.WriteLine($"    Previous group: {string.Join(", ", group.Select(LayerName))}");
-            OutputWitnessEdges(output, cycle.WitnessEdges, namespaces);
+            OutputWitness(output, cycle, namespaces);
         }
         if (uncertain.Length == 0) return;
         output.WriteLine($"{heading} not safely comparable: {uncertain.Length}");
         foreach (var cycle in uncertain)
         {
             output.WriteLine($"  {string.Join(" -> ", cycle.Cycle.Witness.Select(LayerName))} ({AmbiguousTypes(cycle.AmbiguousTypes)})");
-            OutputWitnessEdges(output, cycle.WitnessEdges, namespaces);
+            OutputWitness(output, cycle, namespaces);
         }
     }
 
-    static void OutputWitnessEdges(TextWriter output, IReadOnlyList<WitnessEdge> edges, bool namespaces)
+    static void OutputWitness(TextWriter output, CycleChange cycle, bool namespaces)
     {
-        foreach (var edge in edges)
+        output.WriteLine($"    witness origin: {OriginLabel(cycle.WitnessOrigin)}");
+        foreach (var edge in cycle.WitnessEdges)
         {
             var projection = namespaces ? $"{LayerName(edge.From)} -> {LayerName(edge.To)}: " : "";
             var status = edge.IsNew switch { true => "new", false => "existing", null => "not comparable" };
-            output.WriteLine($"    {projection}{edge.FromType} -> {edge.ToType} [{status}] at {Location(edge.Location)}");
+            output.WriteLine($"    {projection}{edge.FromType} -> {edge.ToType} [{status}] at {Location(edge.Location)}{OriginText(edge.Origin)}");
         }
     }
 
@@ -76,13 +84,39 @@ internal static class ComparisonText
                 false => "",
                 null => $" (layer relationship not safely comparable, {AmbiguousTypes(edge.AmbiguousTypes)})",
             };
-            output.WriteLine($"  {LayerEdgeLabel(edge)}{relationship} at {Location(edge.Location)}");
+            output.WriteLine($"  {LayerEdgeLabel(edge)}{relationship} at {Location(edge.Location)}{OriginText(edge.Origin)}");
         }
         if (uncertain.Length == 0) return;
         output.WriteLine($"Cross-layer type edges not safely comparable: {uncertain.Length}");
         foreach (var edge in uncertain)
-            output.WriteLine($"  {LayerEdgeLabel(edge)} ({AmbiguousTypes(edge.AmbiguousTypes)}) at {Location(edge.Location)}");
+            output.WriteLine($"  {LayerEdgeLabel(edge)} ({AmbiguousTypes(edge.AmbiguousTypes)}) at {Location(edge.Location)}{OriginText(edge.Origin)}");
     }
+
+    static string OriginText(ReferenceOrigin origin)
+    {
+        var before = origin.BeforeLocation is { } location ? $"; before at {Location(location)}" : "";
+        var reason = origin.Reason is { } code ? $"; {ReasonLabel(code)}" : "";
+        return $" [origin: {OriginLabel(origin.Kind)}{before}{reason}]";
+    }
+
+    static string OriginLabel(string kind) => kind switch
+    {
+        ReferenceOrigin.NewInScope => "new in measurement scope",
+        ReferenceOrigin.NewInCode => "new in code",
+        ReferenceOrigin.NotComparable => "not safely comparable",
+        _ => kind,
+    };
+
+    static string ReasonLabel(string reason) => reason switch
+    {
+        "ambiguousIdentity" => "ambiguous graph identity",
+        "missingOrAmbiguousPriorDeclaration" => "prior declaration missing or ambiguous",
+        "unmatchedDeclaration" => "declarations could not be matched",
+        "unavailablePriorDeclarationFile" => "a declaration file was not loaded before",
+        "measurementAffectsBinding" => "binding could not be confirmed on shared compiler inputs",
+        "priorProjectionUnavailable" => "prior measurement could not be explained",
+        _ => "incomplete prior binding",
+    };
 
     static string LayerEdgeLabel(LayerEdgeChange edge) =>
         $"{LayerName(edge.FromLayer)} -> {LayerName(edge.ToLayer)}: {edge.FromType} -> {edge.ToType}";
