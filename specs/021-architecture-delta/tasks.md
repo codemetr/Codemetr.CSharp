@@ -169,3 +169,20 @@ guard passed. The isolated package smoke accepted the exact
 `0.7.1-ci.scope` validation artifact. It installed the preceding 0.7.0
 package successfully and rejected its compare report, which lacks the origin
 fields. The validation artifact was used for local testing.
+
+## Namespace edge origins
+
+| Task | Origin | Priority | Owner | Acceptance |
+| --- | --- | --- | --- | --- |
+| T022 | Namespace witness audit at `91276e6` | P2 | Alexander Bleissem | FR-017 and FR-018 pass for reordered references and a previously observed namespace pair. |
+
+- [x] Reproduce the file-order dependency in a failing CLI regression.
+- [x] Separate the projected namespace origin from the concrete type origin.
+- [x] Validate JSON, text, compatibility and the pinned guard.
+
+Three regression cases failed at `91276e6`. The two filename orders produced
+`newInScope` and `newInCode` for the same namespace witness. The existing-pair
+case lacked separate namespace evidence. After the correction both sort
+orders report `mixed` with different physical representatives, and the old
+namespace pair stays `existing`. All 281 Release tests and the pinned
+published guard passed.

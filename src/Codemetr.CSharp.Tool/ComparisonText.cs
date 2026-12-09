@@ -68,7 +68,8 @@ internal static class ComparisonText
         {
             var projection = namespaces ? $"{LayerName(edge.From)} -> {LayerName(edge.To)}: " : "";
             var status = edge.IsNew switch { true => "new", false => "existing", null => "not comparable" };
-            output.WriteLine($"    {projection}{edge.FromType} -> {edge.ToType} [{status}] at {Location(edge.Location)}{OriginText(edge.Origin)}");
+            var namespaceOrigin = edge.NamespaceOrigin is { } kind ? $" [namespace origin: {OriginLabel(kind)}]" : "";
+            output.WriteLine($"    {projection}{edge.FromType} -> {edge.ToType} [{status}] at {Location(edge.Location)}{OriginText(edge.Origin)}{namespaceOrigin}");
         }
     }
 

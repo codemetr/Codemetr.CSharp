@@ -112,3 +112,13 @@ uncertainty. Run them against the baseline before implementing. Run the full
 Release suite, source-generator integration, pinned source guard and isolated
 installation smoke for the exact Release-built tool. Run the package smoke after
 pack and before uploading or publishing in the release workflow.
+
+## Namespace edge origins
+
+Keep the concrete reference sorting and use the same group of supporting
+references to attribute the namespace pair. An existing pair uses the
+previous namespace projection directly. For a new pair, aggregate the
+concrete origins independently of the representative. Show both origins in
+the witness and summarize the namespace cycle from its projected pairs.
+Exercise the file-order permutation and the existing projection on both
+report formats.

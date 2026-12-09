@@ -54,3 +54,25 @@ A three-file group grows when one new reference closes a path that already leave
 - Combining the header move with the truly new return edge produces one scope edge and one code edge, with `mixed` cycle witnesses. An independent new edge remains attributable even when another pair lacks evidence.
 - If admitting or excluding a third file by header or filename changes overload resolution for an unchanged reference, qualify the affected edge as `notComparable` without obscuring unrelated new code edges.
 - When a previously skipped declaration is unavailable to the prior compiler or binding is incomplete at an endpoint, make no absence claim for the affected edge. Match real symbols before matching graph names. A moved or changed physical line by itself supplies no proof of novelty.
+
+## Namespace edge origins
+
+- **FR-017** For each step of a namespace witness, report `namespaceOrigin`
+  for the projected namespace pair and keep `origin` for the displayed
+  concrete type edge. An already observed namespace pair is `existing`. For
+  a newly observed pair, use all current supporting type edges. Report
+  `mixed` for proven code and scope origins together, and `notComparable`
+  when the pair or any of its contributions lacks reliable evidence.
+- **FR-018** Summarize the namespace witness from the namespace origins.
+  Keep the deterministic choice of a concrete physical reference and all
+  type-witness origins. Equivalent file renames in both inputs may change
+  the concrete reference and its own origin. They do not change the
+  namespace origin when the graph and the supporting edge origins agree.
+
+### Namespace origin acceptance
+
+Construct a newly cyclic namespace pair supported by one code edge and one
+scope edge. Change the sorting of their source files identically in both
+snapshots. The shown edge changes and the projected origin remains `mixed`.
+When the namespace pair already existed, a different concrete edge may be
+`newInCode` while the namespace origin is `existing`.
